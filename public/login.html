@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Accesso Amministratore | iPugliesi</title>
+  <title>Accedi | iPugliesi</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -68,22 +68,44 @@
       color: #ff7777;
       font-size: 14px;
     }
-    a { display: inline-block; margin-top: 20px; color: #c49a3a; text-decoration: none; }
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      color: #c49a3a;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
   <main class="login">
     <div class="logo">iPUGLIESI</div>
-    <h1>Area Amministratori</h1>
-    <p>Accedi al pannello di gestione ufficiale del clan.</p>
+    <h1>Area personale</h1>
+    <p>Accedi al portale ufficiale del clan iPugliesi.</p>
 
     <form id="loginForm">
-      <input id="username" type="text" placeholder="Nome utente" value="SuperAdmin" autocomplete="username" required>
-      <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+      <input
+        id="username"
+        type="text"
+        placeholder="Username o email"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
       <button id="submitButton" type="submit">ACCEDI</button>
     </form>
 
     <div id="message" role="status"></div>
+
+    <a href="/register.html">Non hai un account? Registrati</a>
+    <br>
     <a href="/">← Torna al sito</a>
   </main>
 
@@ -94,6 +116,7 @@
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+
       message.textContent = "";
       button.disabled = true;
       button.textContent = "ACCESSO IN CORSO...";
@@ -102,7 +125,9 @@
         const response = await fetch("/api/login", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({
             username: document.getElementById("username").value.trim(),
             password: document.getElementById("password").value
@@ -115,9 +140,11 @@
           throw new Error(data.error || "Credenziali non valide.");
         }
 
-        window.location.href = "/admin.html";
+        window.location.href = "/dashboard.html";
+
       } catch (error) {
-        message.textContent = error.message || "Errore durante l'accesso.";
+        message.textContent =
+          error.message || "Errore durante l'accesso.";
       } finally {
         button.disabled = false;
         button.textContent = "ACCEDI";
