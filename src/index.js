@@ -1,121 +1,89 @@
 
 const encoder = new TextEncoder();
 const SESSION_DURATION = 7 * 24 * 60 * 60;
+const RATE_WINDOW = 15 * 60;
+const ROLES = [
+  "Founder", "Co-Founder", "Admin", "Moderatore",
+  "Responsabile Operativo", "Caposquadra", "Veterano",
+  "Elite", "Membro", "Recluta", "Aspirante"
+];
 
-function json(data, status = 200, extraHeaders = {}) {
+const PERMISSIONS = [
+  "applications.manage",
+  "members.manage",
+  "games.manage",
+  "news.manage",
+  "events.manage",
+  "staff.manage"
+];
+
+function json(data, status = 200, headers = {}) {
   return Response.json(data, {
     status,
-    headers: {
-      "Cache-Control": "no-store",
-      ...extraHeaders
-    }
+    headers: { "Cache-Control": "no-store", ...headers }
   });
 }
 
 function toHex(bytes) {
   return Array.from(new Uint8Array(bytes))
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("");
+    .map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
 function safeEqual(a, b) {
   if (typeof a !== "string" || typeof b !== "string") return false;
-
   let diff = a.length ^ b.length;
-  const length = Math.max(a.length, b.length);
-
-  for (let i = 0; i < length; i++) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
     diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
   }
-
   return diff === 0;
 }
 
 async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iterations = 100000;
-
   const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(password),
-    { name: "PBKDF2" },
-    false,
-    ["deriveBits"]
+    "raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]
   );
-
   const derived = await crypto.subtle.deriveBits({
-    name: "PBKDF2",
-    salt,
-    iterations,
-    hash: "SHA-256"
+    name: "PBKDF2", salt, iterations, hash: "SHA-256"
   }, key, 256);
-
   return `pbkdf2$${iterations}$${toHex(salt)}$${toHex(derived)}`;
 }
 
 async function verifyPassword(password, storedHash) {
   try {
     const parts = storedHash.split("$");
-
     if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
-
     const iterations = Number(parts[1]);
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > 100000) return false;
+    if (!/^[a-f0-9]{32}$/i.test(parts[2]) || !/^[a-f0-9]{64}$/i.test(parts[3])) return false;
 
-    if (!Number.isInteger(iterations) || iterations < 1 || iterations > 100000) {
-      return false;
-    }
-
-    if (!/^[a-f0-9]{32}$/i.test(parts[2])) return false;
-    if (!/^[a-f0-9]{64}$/i.test(parts[3])) return false;
-
-    const salt = new Uint8Array(
-      parts[2].match(/.{2}/g).map(x => parseInt(x, 16))
-    );
-
+    const salt = new Uint8Array(parts[2].match(/.{2}/g).map(x => parseInt(x, 16)));
     const key = await crypto.subtle.importKey(
-      "raw",
-      encoder.encode(password),
-      { name: "PBKDF2" },
-      false,
-      ["deriveBits"]
+      "raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]
     );
-
     const derived = await crypto.subtle.deriveBits({
-      name: "PBKDF2",
-      salt,
-      iterations,
-      hash: "SHA-256"
+      name: "PBKDF2", salt, iterations, hash: "SHA-256"
     }, key, 256);
-
     return safeEqual(toHex(derived), parts[3]);
   } catch {
     return false;
   }
 }
 
-async function hashToken(token) {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    encoder.encode(token)
-  );
-
-  return toHex(digest);
+async function sha256(value) {
+  return toHex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
 }
 
 function getCookie(request, name) {
   const cookie = request.headers.get("Cookie") || "";
-
   for (const part of cookie.split(";")) {
     const index = part.indexOf("=");
-
     if (index < 0) continue;
-
-    const key = part.slice(0, index).trim();
-    const value = part.slice(index + 1).trim();
-
-    if (key === name) return value;
+    if (part.slice(0, index).trim() === name) {
+      return part.slice(index + 1).trim();
+    }
   }
-
   return null;
 }
 
@@ -125,6 +93,11 @@ function sessionCookie(token) {
 
 function clearSessionCookie() {
   return "ipugliesi_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0";
+}
+
+function validOrigin(request) {
+  const origin = request.headers.get("Origin");
+  return Boolean(origin && origin === new URL(request.url).origin);
 }
 
 function isSuperAdmin(account) {
@@ -141,25 +114,15 @@ function publicAccount(account) {
     username: account.username,
     email: account.email,
     role: account.username.toLowerCase() === "superadmin"
-      ? "SuperAdmin"
-      : account.role,
+      ? "SuperAdmin" : account.role,
     status: account.status
   };
 }
 
-function validOrigin(request) {
-  const origin = request.headers.get("Origin");
-
-  if (!origin) return false;
-
-  return origin === new URL(request.url).origin;
-}
-
 async function createSession(accountId, env) {
   const token = toHex(crypto.getRandomValues(new Uint8Array(32)));
-  const tokenHash = await hashToken(token);
+  const tokenHash = await sha256(token);
   const now = Math.floor(Date.now() / 1000);
-  const expiresAt = now + SESSION_DURATION;
 
   await env.DB.prepare(
     "DELETE FROM admin_sessions WHERE expires_at <= ?"
@@ -168,28 +131,303 @@ async function createSession(accountId, env) {
   await env.DB.prepare(`
     INSERT INTO admin_sessions (admin_id, token_hash, expires_at)
     VALUES (?, ?, ?)
-  `).bind(accountId, tokenHash, expiresAt).run();
+  `).bind(accountId, tokenHash, now + SESSION_DURATION).run();
 
   return token;
 }
 
 async function getAccount(request, env) {
   const token = getCookie(request, "ipugliesi_session");
-
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
 
-  const tokenHash = await hashToken(token);
+  const tokenHash = await sha256(token);
   const now = Math.floor(Date.now() / 1000);
 
-  return await env.DB.prepare(`
-    SELECT accounts.id, accounts.username, accounts.email,
-           accounts.role, accounts.status
-    FROM admin_sessions
-    INNER JOIN accounts ON accounts.id = admin_sessions.admin_id
-    WHERE admin_sessions.token_hash = ?
-    AND admin_sessions.expires_at > ?
+  return env.DB.prepare(`
+    SELECT a.id, a.username, a.email, a.role, a.status
+    FROM admin_sessions s
+    INNER JOIN accounts a ON a.id = s.admin_id
+    WHERE s.token_hash = ? AND s.expires_at > ?
     LIMIT 1
   `).bind(tokenHash, now).first();
+}
+
+async function requireAccount(request, env) {
+  const account = await getAccount(request, env);
+  if (!account || account.status !== "active") return null;
+  return account;
+}
+
+async function hasPermission(account, permission, env) {
+  if (isSuperAdmin(account)) return true;
+  if (!PERMISSIONS.includes(permission)) return false;
+
+  const result = await env.DB.prepare(`
+    SELECT id FROM staff_permissions
+    WHERE account_id = ? AND permission = ?
+    LIMIT 1
+  `).bind(account.id, permission).first();
+
+  return Boolean(result);
+}
+
+async function requirePermission(request, env, permission) {
+  const account = await requireAccount(request, env);
+  if (!account) return { error: json({ ok: false, error: "Accesso richiesto." }, 401) };
+
+  if (!(await hasPermission(account, permission, env))) {
+    return { error: json({ ok: false, error: "Permessi insufficienti." }, 403) };
+  }
+
+  return { account };
+}
+
+async function readBody(request) {
+  try {
+    const body = await request.json();
+    return body && typeof body === "object" && !Array.isArray(body) ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+function cleanText(value, maxLength, required = false) {
+  if (typeof value !== "string") return required ? null : "";
+  const result = value.trim();
+  if (result.length > maxLength || (required && !result)) return null;
+  return result;
+}
+
+async function rateLimit(request, env, action, maxAttempts) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const key = await sha256(`${action}:${ip}`);
+  const now = Math.floor(Date.now() / 1000);
+
+  await env.DB.prepare(`
+    INSERT INTO rate_limits (rate_key, attempts, window_start)
+    VALUES (?, 1, ?)
+    ON CONFLICT(rate_key) DO UPDATE SET
+      attempts = CASE
+        WHEN rate_limits.window_start + ? <= excluded.window_start THEN 1
+        ELSE rate_limits.attempts + 1
+      END,
+      window_start = CASE
+        WHEN rate_limits.window_start + ? <= excluded.window_start THEN excluded.window_start
+        ELSE rate_limits.window_start
+      END,
+      updated_at = CURRENT_TIMESTAMP
+  `).bind(key, now, RATE_WINDOW, RATE_WINDOW).run();
+
+  const row = await env.DB.prepare(
+    "SELECT attempts FROM rate_limits WHERE rate_key = ?"
+  ).bind(key).first();
+
+  return Number(row?.attempts || 0) <= maxAttempts;
+}
+
+async function createApplication(account, body, env) {
+  const nickname = cleanText(body.nickname, 40, true);
+  const discord = cleanText(body.discord || "", 80);
+  const games = cleanText(body.games || "", 500);
+  const message = cleanText(body.message || "", 2000);
+
+  if (!nickname || discord === null || games === null || message === null) {
+    return json({ ok: false, error: "Controlla i campi inseriti." }, 400);
+  }
+
+  const pending = await env.DB.prepare(`
+    SELECT aa.application_id
+    FROM application_accounts aa
+    INNER JOIN applications a ON a.id = aa.application_id
+    WHERE aa.account_id = ? AND a.status = 'In attesa'
+    LIMIT 1
+  `).bind(account.id).first();
+
+  if (pending) {
+    return json({ ok: false, error: "Hai già una candidatura in attesa." }, 409);
+  }
+
+  const result = await env.DB.prepare(`
+    INSERT INTO applications (nickname, discord, games, message, status)
+    VALUES (?, ?, ?, ?, 'In attesa')
+  `).bind(nickname, discord, games, message).run();
+
+  const applicationId = result.meta.last_row_id;
+
+  await env.DB.prepare(`
+    INSERT INTO application_accounts (application_id, account_id)
+    VALUES (?, ?)
+  `).bind(applicationId, account.id).run();
+
+  return json({ ok: true, message: "Candidatura inviata.", id: applicationId }, 201);
+}
+
+async function updateApplicationStatus(id, status, env) {
+  const application = await env.DB.prepare(
+    "SELECT * FROM applications WHERE id = ?"
+  ).bind(id).first();
+
+  if (!application) return json({ ok: false, error: "Candidatura non trovata." }, 404);
+
+  if (!["In attesa", "Approvata", "Rifiutata"].includes(status)) {
+    return json({ ok: false, error: "Stato non valido." }, 400);
+  }
+
+  if (status === "Approvata") {
+    const link = await env.DB.prepare(`
+      SELECT account_id FROM application_accounts
+      WHERE application_id = ?
+    `).bind(id).first();
+
+    if (link?.account_id) {
+      const existing = await env.DB.prepare(
+        "SELECT id FROM members WHERE account_id = ?"
+      ).bind(link.account_id).first();
+
+      if (!existing) {
+        await env.DB.prepare(`
+          INSERT INTO members (nickname, role, games, join_date, account_id)
+          VALUES (?, 'Recluta', ?, date('now'), ?)
+        `).bind(application.nickname, application.games || "", link.account_id).run();
+      }
+
+      await env.DB.prepare(`
+        UPDATE accounts SET role = 'Recluta' WHERE id = ?
+      `).bind(link.account_id).run();
+    }
+  }
+
+  await env.DB.prepare(
+    "UPDATE applications SET status = ? WHERE id = ?"
+  ).bind(status, id).run();
+
+  return json({ ok: true, message: "Candidatura aggiornata." });
+}
+
+const collections = {
+  members: {
+    table: "members",
+    permission: "members.manage",
+    fields: ["nickname", "role", "photo", "games", "join_date"],
+    required: ["nickname"],
+    max: { nickname: 40, role: 40, photo: 1000, games: 500, join_date: 40 }
+  },
+  games: {
+    table: "games",
+    permission: "games.manage",
+    fields: ["name", "logo", "description", "status"],
+    required: ["name"],
+    max: { name: 80, logo: 1000, description: 2000, status: 30 }
+  },
+  news: {
+    table: "news",
+    permission: "news.manage",
+    fields: ["title", "content", "image"],
+    required: ["title", "content"],
+    max: { title: 160, content: 10000, image: 1000 }
+  },
+  events: {
+    table: "events",
+    permission: "events.manage",
+    fields: ["title", "description", "event_date"],
+    required: ["title"],
+    max: { title: 160, description: 3000, event_date: 80 }
+  }
+};
+
+function validateCollectionBody(config, body, partial = false) {
+  const values = {};
+
+  for (const field of config.fields) {
+    if (partial && !Object.prototype.hasOwnProperty.call(body, field)) continue;
+
+    const value = cleanText(
+      body[field] ?? "",
+      config.max[field],
+      config.required.includes(field) && !partial
+    );
+
+    if (value === null) return null;
+    values[field] = value;
+  }
+
+  if (partial && Object.keys(values).length === 0) return null;
+  return values;
+}
+
+async function collectionRequest(request, env, account, name, id) {
+  const config = collections[name];
+  const method = request.method;
+
+  if (method === "GET") {
+    if (id) {
+      const row = await env.DB.prepare(
+        `SELECT * FROM ${config.table} WHERE id = ?`
+      ).bind(id).first();
+
+      return row
+        ? json({ ok: true, item: row })
+        : json({ ok: false, error: "Elemento non trovato." }, 404);
+    }
+
+    const result = await env.DB.prepare(
+      `SELECT * FROM ${config.table} ORDER BY id DESC`
+    ).all();
+
+    return json({ ok: true, items: result.results || [] });
+  }
+
+  if (!validOrigin(request)) {
+    return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+  }
+
+  if (!(await hasPermission(account, config.permission, env))) {
+    return json({ ok: false, error: "Permessi insufficienti." }, 403);
+  }
+
+  if (method === "POST") {
+    const body = await readBody(request);
+    if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
+
+    const values = validateCollectionBody(config, body);
+    if (!values) return json({ ok: false, error: "Controlla i campi obbligatori." }, 400);
+
+    const fields = Object.keys(values);
+    const placeholders = fields.map(() => "?").join(", ");
+    const result = await env.DB.prepare(
+      `INSERT INTO ${config.table} (${fields.join(", ")}) VALUES (${placeholders})`
+    ).bind(...fields.map(field => values[field])).run();
+
+    return json({ ok: true, id: result.meta.last_row_id }, 201);
+  }
+
+  if (method === "PATCH" && id) {
+    const body = await readBody(request);
+    if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
+
+    const values = validateCollectionBody(config, body, true);
+    if (!values) return json({ ok: false, error: "Nessun campo valido." }, 400);
+
+    const fields = Object.keys(values);
+    const assignments = fields.map(field => `${field} = ?`).join(", ");
+    const result = await env.DB.prepare(
+      `UPDATE ${config.table} SET ${assignments} WHERE id = ?`
+    ).bind(...fields.map(field => values[field]), id).run();
+
+    if (!result.meta.changes) return json({ ok: false, error: "Elemento non trovato." }, 404);
+    return json({ ok: true, message: "Elemento aggiornato." });
+  }
+
+  if (method === "DELETE" && id) {
+    const result = await env.DB.prepare(
+      `DELETE FROM ${config.table} WHERE id = ?`
+    ).bind(id).run();
+
+    if (!result.meta.changes) return json({ ok: false, error: "Elemento non trovato." }, 404);
+    return json({ ok: true, message: "Elemento eliminato." });
+  }
+
+  return json({ ok: false, error: "Metodo non supportato." }, 405);
 }
 
 export default {
@@ -198,9 +436,9 @@ export default {
     const path = url.pathname;
     const method = request.method;
 
-    // CONTROLLO DATABASE
-    if (path === "/api/health" && method === "GET") {
-      try {
+    try {
+      // HEALTH CHECK
+      if (path === "/api/health" && method === "GET") {
         const result = await env.DB.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
         ).all();
@@ -211,387 +449,341 @@ export default {
           database: "connected",
           tables: (result.results || []).map(row => row.name)
         });
-      } catch (error) {
-        console.error("DATABASE HEALTH:", error?.message);
-        return json({ ok: false, database: "error" }, 500);
       }
-    }
 
-    // REGISTRAZIONE
-    if (path === "/api/register" && method === "POST") {
-      try {
-        if (!validOrigin(request)) {
-          return json({
-            ok: false,
-            error: "Richiesta non autorizzata."
-          }, 403);
+      // REGISTRAZIONE
+      if (path === "/api/register" && method === "POST") {
+        if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        if (!(await rateLimit(request, env, "register", 5))) {
+          return json({ ok: false, error: "Troppi tentativi. Riprova tra 15 minuti." }, 429);
         }
 
-        const body = await request.json();
+        const body = await readBody(request);
+        if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
 
-        const username = typeof body.username === "string"
-          ? body.username.trim()
-          : "";
+        const username = cleanText(body.username, 24, true);
+        const email = cleanText(body.email, 254, true)?.toLowerCase();
+        const password = typeof body.password === "string" ? body.password : "";
 
-        const email = typeof body.email === "string"
-          ? body.email.trim().toLowerCase()
-          : "";
-
-        const password = typeof body.password === "string"
-          ? body.password
-          : "";
-
-        if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)) {
-          return json({
-            ok: false,
-            error: "Username non valido. Usa da 3 a 24 caratteri."
-          }, 400);
+        if (!username || !/^[a-zA-Z0-9_.-]{3,24}$/.test(username)) {
+          return json({ ok: false, error: "Username non valido." }, 400);
         }
-
-        if (email.length > 254 ||
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          return json({
-            ok: false,
-            error: "Inserisci un indirizzo email valido."
-          }, 400);
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return json({ ok: false, error: "Email non valida." }, 400);
         }
-
         if (password.length < 8 || password.length > 128) {
-          return json({
-            ok: false,
-            error: "La password deve contenere almeno 8 caratteri e non più di 128."
-          }, 400);
+          return json({ ok: false, error: "La password deve avere tra 8 e 128 caratteri." }, 400);
         }
 
         const existing = await env.DB.prepare(`
           SELECT id FROM accounts
-          WHERE username = ? COLLATE NOCASE
-             OR email = ? COLLATE NOCASE
+          WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE
           LIMIT 1
         `).bind(username, email).first();
 
-        if (existing) {
-          return json({
-            ok: false,
-            error: "Username o email già registrati."
-          }, 409);
-        }
+        if (existing) return json({ ok: false, error: "Username o email già registrati." }, 409);
 
         const passwordHash = await hashPassword(password);
-
         const result = await env.DB.prepare(`
           INSERT INTO accounts (username, email, password_hash, role, status)
           VALUES (?, ?, ?, 'Aspirante', 'active')
         `).bind(username, email, passwordHash).run();
 
-        const accountId = result.meta.last_row_id;
-        const token = await createSession(accountId, env);
-
+        const token = await createSession(result.meta.last_row_id, env);
         const account = await env.DB.prepare(`
-          SELECT id, username, email, role, status
-          FROM accounts WHERE id = ?
-        `).bind(accountId).first();
+          SELECT id, username, email, role, status FROM accounts WHERE id = ?
+        `).bind(result.meta.last_row_id).first();
 
         return json({
           ok: true,
-          message: "Account creato correttamente.",
+          message: "Account creato.",
           account: publicAccount(account)
-        }, 201, {
-          "Set-Cookie": sessionCookie(token)
-        });
-
-      } catch (error) {
-        console.error("ERRORE REGISTRAZIONE:", error?.message);
-
-        return json({
-          ok: false,
-          error: "Errore durante la registrazione."
-        }, 500);
+        }, 201, { "Set-Cookie": sessionCookie(token) });
       }
-    }
 
-    // LOGIN
-    if (path === "/api/login" && method === "POST") {
-      try {
-        if (!validOrigin(request)) {
-          return json({
-            ok: false,
-            error: "Richiesta non autorizzata."
-          }, 403);
+      // LOGIN
+      if (path === "/api/login" && method === "POST") {
+        if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        if (!(await rateLimit(request, env, "login", 10))) {
+          return json({ ok: false, error: "Troppi tentativi. Riprova tra 15 minuti." }, 429);
         }
 
-        const body = await request.json();
+        const body = await readBody(request);
+        if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
 
-        const identifier = typeof body.username === "string"
-          ? body.username.trim()
-          : "";
+        const identifier = cleanText(body.username, 254, true);
+        const password = typeof body.password === "string" ? body.password : "";
 
-        const password = typeof body.password === "string"
-          ? body.password
-          : "";
-
-        if (!identifier || identifier.length > 254 ||
-            password.length < 1 || password.length > 128) {
-          return json({
-            ok: false,
-            error: "Username, email o password non validi."
-          }, 400);
+        if (!identifier || !password || password.length > 128) {
+          return json({ ok: false, error: "Username, email o password non validi." }, 400);
         }
 
         const account = await env.DB.prepare(`
           SELECT id, username, email, password_hash, role, status
           FROM accounts
-          WHERE username = ? COLLATE NOCASE
-             OR email = ? COLLATE NOCASE
+          WHERE username = ? COLLATE NOCASE OR email = ? COLLATE NOCASE
           LIMIT 1
         `).bind(identifier, identifier.toLowerCase()).first();
 
-        if (!account ||
-            account.status !== "active" ||
+        if (!account || account.status !== "active" ||
             !(await verifyPassword(password, account.password_hash))) {
-          return json({
-            ok: false,
-            error: "Credenziali non corrette."
-          }, 401);
+          return json({ ok: false, error: "Credenziali non corrette." }, 401);
         }
 
         const token = await createSession(account.id, env);
-
         return json({
           ok: true,
           message: "Accesso effettuato.",
           account: publicAccount(account)
-        }, 200, {
-          "Set-Cookie": sessionCookie(token)
-        });
-
-      } catch (error) {
-        console.error("ERRORE LOGIN:", error?.message);
-
-        return json({
-          ok: false,
-          error: "Errore durante l'accesso."
-        }, 500);
+        }, 200, { "Set-Cookie": sessionCookie(token) });
       }
-    }
 
-    // VERIFICA ACCOUNT
-    if (path === "/api/me" && method === "GET") {
-      try {
-        const account = await getAccount(request, env);
+      // ACCOUNT CORRENTE
+      if (path === "/api/me" && method === "GET") {
+        const account = await requireAccount(request, env);
+        if (!account) return json({ ok: false, authenticated: false }, 401);
 
-        if (!account || account.status !== "active") {
-          return json({
-            ok: false,
-            authenticated: false
-          }, 401);
-        }
+        const result = await env.DB.prepare(`
+          SELECT permission FROM staff_permissions WHERE account_id = ?
+        `).bind(account.id).all();
 
         return json({
           ok: true,
           authenticated: true,
-          account: publicAccount(account)
+          account: publicAccount(account),
+          permissions: isSuperAdmin(account)
+            ? PERMISSIONS : (result.results || []).map(row => row.permission)
         });
-      } catch (error) {
-        console.error("ERRORE SESSIONE:", error?.message);
-
-        return json({
-          ok: false,
-          authenticated: false
-        }, 500);
       }
-    }
 
-    // LOGOUT
-    if (path === "/api/logout" && method === "POST") {
-      try {
-        if (!validOrigin(request)) {
-          return json({
-            ok: false,
-            error: "Richiesta non autorizzata."
-          }, 403);
-        }
+      // LOGOUT
+      if (path === "/api/logout" && method === "POST") {
+        if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
 
         const token = getCookie(request, "ipugliesi_session");
-
         if (token && /^[a-f0-9]{64}$/.test(token)) {
-          const tokenHash = await hashToken(token);
-
           await env.DB.prepare(
             "DELETE FROM admin_sessions WHERE token_hash = ?"
-          ).bind(tokenHash).run();
+          ).bind(await sha256(token)).run();
         }
 
-        return json({
-          ok: true,
-          message: "Disconnessione effettuata."
-        }, 200, {
-          "Set-Cookie": clearSessionCookie()
-        });
-      } catch (error) {
-        console.error("ERRORE LOGOUT:", error?.message);
-
-        return json({
-          ok: false,
-          error: "Errore durante la disconnessione."
-        }, 500);
-      }
-    }
-
-    // PROTEZIONE PAGINA AMMINISTRATIVA
-    if (path === "/admin.html" && method === "GET") {
-      const account = await getAccount(request, env);
-
-      if (!account || account.status !== "active") {
-        return Response.redirect(
-          new URL("/login.html", url),
-          302
-        );
+        return json({ ok: true }, 200, { "Set-Cookie": clearSessionCookie() });
       }
 
-      if (!isSuperAdmin(account)) {
-        return new Response("Accesso non autorizzato.", {
-          status: 403,
-          headers: { "Content-Type": "text/plain; charset=utf-8" }
-        });
+      // DASHBOARD PERSONALE
+      if (path === "/dashboard.html" && method === "GET") {
+        const account = await requireAccount(request, env);
+        if (!account) return Response.redirect(new URL("/login.html", url), 302);
       }
-    }
 
-    // ELENCO ACCOUNT - SOLO SUPERADMIN
-    if (path === "/api/admin/accounts" && method === "GET") {
-      try {
-        const account = await getAccount(request, env);
+      // PAGINA SUPERADMIN
+      if (path === "/admin.html" && method === "GET") {
+        const account = await requireAccount(request, env);
+        if (!account) return Response.redirect(new URL("/login.html", url), 302);
+        if (!isSuperAdmin(account)) return new Response("Accesso non autorizzato.", { status: 403 });
+      }
 
-        if (!account || account.status !== "active" ||
-            !isSuperAdmin(account)) {
-          return json({
-            ok: false,
-            error: "Accesso negato."
-          }, 403);
+      // PAGINA STAFF
+      if (path === "/staff.html" && method === "GET") {
+        const account = await requireAccount(request, env);
+        if (!account) return Response.redirect(new URL("/login.html", url), 302);
+
+        const permissions = await env.DB.prepare(
+          "SELECT permission FROM staff_permissions WHERE account_id = ?"
+        ).bind(account.id).all();
+
+        if (!isSuperAdmin(account) && !(permissions.results || []).length) {
+          return new Response("Accesso non autorizzato.", { status: 403 });
         }
+      }
+
+      // CANDIDATURE UTENTE
+      if (path === "/api/applications" && method === "POST") {
+        if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        const account = await requireAccount(request, env);
+        if (!account) return json({ ok: false, error: "Accesso richiesto." }, 401);
+
+        const body = await readBody(request);
+        if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
+        return createApplication(account, body, env);
+      }
+
+      if (path === "/api/my-applications" && method === "GET") {
+        const account = await requireAccount(request, env);
+        if (!account) return json({ ok: false, error: "Accesso richiesto." }, 401);
+
+        const result = await env.DB.prepare(`
+          SELECT a.id, a.nickname, a.discord, a.games, a.message, a.status, a.created_at
+          FROM applications a
+          INNER JOIN application_accounts aa ON aa.application_id = a.id
+          WHERE aa.account_id = ?
+          ORDER BY a.id DESC
+        `).bind(account.id).all();
+
+        return json({ ok: true, applications: result.results || [] });
+      }
+
+      // GESTIONE CANDIDATURE
+      if (path === "/api/staff/applications" && method === "GET") {
+        const access = await requirePermission(request, env, "applications.manage");
+        if (access.error) return access.error;
+
+        const result = await env.DB.prepare(`
+          SELECT a.*, aa.account_id
+          FROM applications a
+          LEFT JOIN application_accounts aa ON aa.application_id = a.id
+          ORDER BY a.id DESC
+        `).all();
+
+        return json({ ok: true, applications: result.results || [] });
+      }
+
+      const applicationMatch = path.match(/^\/api\/staff\/applications\/(\d+)$/);
+      if (applicationMatch && method === "PATCH") {
+        if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        const access = await requirePermission(request, env, "applications.manage");
+        if (access.error) return access.error;
+
+        const body = await readBody(request);
+        if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
+        return updateApplicationStatus(Number(applicationMatch[1]), body.status, env);
+      }
+
+      // PERMESSI SUPERADMIN
+      if (path === "/api/admin/permissions" && method === "GET") {
+        const account = await requireAccount(request, env);
+        if (!account || !isSuperAdmin(account)) return json({ ok: false, error: "Accesso negato." }, 403);
+
+        const result = await env.DB.prepare(`
+          SELECT sp.*, a.username
+          FROM staff_permissions sp
+          INNER JOIN accounts a ON a.id = sp.account_id
+          ORDER BY a.username, sp.permission
+        `).all();
+
+        return json({ ok: true, permissions: result.results || [], available: PERMISSIONS });
+      }
+
+      const permissionMatch = path.match(/^\/api\/admin\/accounts\/(\d+)\/permissions$/);
+      if (permissionMatch && (method === "PUT" || method === "GET")) {
+        const account = await requireAccount(request, env);
+        if (!account || !isSuperAdmin(account)) return json({ ok: false, error: "Accesso negato." }, 403);
+
+        const targetId = Number(permissionMatch[1]);
+        if (!Number.isSafeInteger(targetId)) return json({ ok: false, error: "ID non valido." }, 400);
+
+        if (method === "GET") {
+          const result = await env.DB.prepare(
+            "SELECT permission FROM staff_permissions WHERE account_id = ?"
+          ).bind(targetId).all();
+          return json({ ok: true, permissions: (result.results || []).map(row => row.permission) });
+        }
+
+        if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        const body = await readBody(request);
+        if (!body || !Array.isArray(body.permissions) ||
+            body.permissions.some(p => !PERMISSIONS.includes(p))) {
+          return json({ ok: false, error: "Permessi non validi." }, 400);
+        }
+
+        const target = await env.DB.prepare(
+          "SELECT id, username, role FROM accounts WHERE id = ?"
+        ).bind(targetId).first();
+
+        if (!target) return json({ ok: false, error: "Account non trovato." }, 404);
+        if (isSuperAdmin(target)) return json({ ok: false, error: "Account protetto." }, 403);
+
+        await env.DB.prepare(
+          "DELETE FROM staff_permissions WHERE account_id = ?"
+        ).bind(targetId).run();
+
+        for (const permission of [...new Set(body.permissions)]) {
+          await env.DB.prepare(`
+            INSERT INTO staff_permissions (account_id, permission, granted_by)
+            VALUES (?, ?, ?)
+          `).bind(targetId, permission, account.id).run();
+        }
+
+        return json({ ok: true, message: "Permessi aggiornati." });
+      }
+
+      // ELENCO ACCOUNT SUPERADMIN
+      if (path === "/api/admin/accounts" && method === "GET") {
+        const account = await requireAccount(request, env);
+        if (!account || !isSuperAdmin(account)) return json({ ok: false, error: "Accesso negato." }, 403);
 
         const result = await env.DB.prepare(`
           SELECT id, username, email, role, status, created_at
-          FROM accounts
-          ORDER BY id ASC
+          FROM accounts ORDER BY id ASC
         `).all();
 
-        return json({
-          ok: true,
-          accounts: result.results || []
-        });
-
-      } catch (error) {
-        console.error("ERRORE ELENCO ACCOUNT:", error?.message);
-
-        return json({
-          ok: false,
-          error: "Impossibile caricare gli account."
-        }, 500);
+        return json({ ok: true, accounts: result.results || [] });
       }
-    }
 
-    // MODIFICA RUOLO E STATO - SOLO SUPERADMIN
-    if (/^\/api\/admin\/accounts\/\d+$/.test(path) && method === "PATCH") {
-      try {
-        if (!validOrigin(request)) {
-          return json({
-            ok: false,
-            error: "Richiesta non autorizzata."
-          }, 403);
+      // MODIFICA ACCOUNT SUPERADMIN
+      const accountMatch = path.match(/^\/api\/admin\/accounts\/(\d+)$/);
+      if (accountMatch && method === "PATCH") {
+        if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        const account = await requireAccount(request, env);
+        if (!account || !isSuperAdmin(account)) return json({ ok: false, error: "Accesso negato." }, 403);
+
+        const targetId = Number(accountMatch[1]);
+        const body = await readBody(request);
+
+        if (!body || !ROLES.includes(body.role) ||
+            !["active", "suspended"].includes(body.status)) {
+          return json({ ok: false, error: "Ruolo o stato non valido." }, 400);
         }
 
-        const account = await getAccount(request, env);
+        const target = await env.DB.prepare(
+          "SELECT id, username, role FROM accounts WHERE id = ?"
+        ).bind(targetId).first();
 
-        if (!account || account.status !== "active" ||
-            !isSuperAdmin(account)) {
-          return json({
-            ok: false,
-            error: "Accesso negato."
-          }, 403);
-        }
-
-        const targetId = Number(path.split("/").pop());
-        const body = await request.json();
-
-        const allowedRoles = [
-          "Founder",
-          "Co-Founder",
-          "Admin",
-          "Moderatore",
-          "Responsabile Operativo",
-          "Caposquadra",
-          "Veterano",
-          "Elite",
-          "Membro",
-          "Recluta",
-          "Aspirante"
-        ];
-
-        if (
-          !Number.isSafeInteger(targetId) ||
-          !allowedRoles.includes(body.role) ||
-          !["active", "suspended"].includes(body.status)
-        ) {
-          return json({
-            ok: false,
-            error: "Ruolo o stato non valido."
-          }, 400);
-        }
-
-        const target = await env.DB.prepare(`
-          SELECT id, username, role
-          FROM accounts
-          WHERE id = ?
-        `).bind(targetId).first();
-
-        if (!target) {
-          return json({
-            ok: false,
-            error: "Account non trovato."
-          }, 404);
-        }
-
-        if (
-          target.username.toLowerCase() === "superadmin" ||
-          target.role === "SuperAdmin" ||
-          target.id === account.id
-        ) {
-          return json({
-            ok: false,
-            error: "Non puoi modificare l'account SuperAdmin."
-          }, 403);
+        if (!target) return json({ ok: false, error: "Account non trovato." }, 404);
+        if (isSuperAdmin(target) || target.id === account.id) {
+          return json({ ok: false, error: "Account protetto." }, 403);
         }
 
         await env.DB.prepare(`
-          UPDATE accounts
-          SET role = ?, status = ?
-          WHERE id = ?
+          UPDATE accounts SET role = ?, status = ? WHERE id = ?
         `).bind(body.role, body.status, targetId).run();
 
         if (body.status === "suspended") {
-          await env.DB.prepare(`
-            DELETE FROM admin_sessions
-            WHERE admin_id = ?
-          `).bind(targetId).run();
+          await env.DB.prepare(
+            "DELETE FROM admin_sessions WHERE admin_id = ?"
+          ).bind(targetId).run();
         }
 
-        return json({
-          ok: true,
-          message: "Account aggiornato correttamente."
-        });
-
-      } catch (error) {
-        console.error("ERRORE MODIFICA ACCOUNT:", error?.message);
-
-        return json({
-          ok: false,
-          error: "Errore durante la modifica dell'account."
-        }, 500);
+        return json({ ok: true, message: "Account aggiornato." });
       }
-    }
 
-    // FILE STATICI
-    return env.ASSETS.fetch(request);
+      // GESTIONE MEMBRI, GIOCHI, NOTIZIE, EVENTI
+      const collectionMatch = path.match(/^\/api\/(members|games|news|events)(?:\/(\d+))?$/);
+      if (collectionMatch) {
+        const name = collectionMatch[1];
+        const id = collectionMatch[2] ? Number(collectionMatch[2]) : null;
+        const account = method === "GET"
+          ? await getAccount(request, env)
+          : await requireAccount(request, env);
+
+        if (method !== "GET" && !account) {
+          return json({ ok: false, error: "Accesso richiesto." }, 401);
+        }
+
+        return collectionRequest(request, env, account, name, id);
+      }
+
+      // API NON RICONOSCIUTA
+      if (path.startsWith("/api/")) {
+        return json({ ok: false, error: "Endpoint non trovato." }, 404);
+      }
+
+      // FILE STATICI
+      return env.ASSETS.fetch(request);
+
+    } catch (error) {
+      console.error("ERRORE WORKER:", error?.message);
+      return json({ ok: false, error: "Errore interno del server." }, 500);
+    }
   }
 };
