@@ -70,7 +70,9 @@ export default {
           database: "connected",
           tables: (result.results || []).map(row => row.name)
         });
-      } catch {
+      } catch (error) {
+        console.error("ERRORE DATABASE HEALTH:", error);
+
         return json({
           ok: false,
           project: "iPugliesi",
@@ -83,12 +85,19 @@ export default {
     if (url.pathname === "/api/setup-admin" && request.method === "POST") {
       try {
         if (!env.ADMIN_SETUP_KEY) {
-          return json({ ok: false, error: "Configurazione non disponibile." }, 503);
+          return json({
+            ok: false,
+            error: "Configurazione non disponibile."
+          }, 503);
         }
 
         const contentType = request.headers.get("content-type") || "";
+
         if (!contentType.includes("application/json")) {
-          return json({ ok: false, error: "Formato richiesta non valido." }, 415);
+          return json({
+            ok: false,
+            error: "Formato richiesta non valido."
+          }, 415);
         }
 
         const body = await request.json();
@@ -96,10 +105,17 @@ export default {
         const password = body.password;
 
         if (!safeEqual(setupKey, env.ADMIN_SETUP_KEY)) {
-          return json({ ok: false, error: "Chiave non valida." }, 403);
+          return json({
+            ok: false,
+            error: "Chiave non valida."
+          }, 403);
         }
 
-        if (typeof password !== "string" || password.length < 12 || password.length > 128) {
+        if (
+          typeof password !== "string" ||
+          password.length < 12 ||
+          password.length > 128
+        ) {
           return json({
             ok: false,
             error: "La password deve contenere almeno 12 caratteri e non più di 128."
@@ -140,7 +156,9 @@ export default {
           username: "SuperAdmin"
         }, 201);
 
-      } catch {
+      } catch (error) {
+        console.error("ERRORE SETUP ADMIN:", error);
+
         return json({
           ok: false,
           error: "Errore durante la configurazione iniziale."
