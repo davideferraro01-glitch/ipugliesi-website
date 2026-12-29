@@ -80,6 +80,11 @@
     .links a:hover, button:hover {
       background: #3a3019;
     }
+    .links .staff-link {
+      background: #332711;
+      border-color: #d6b45e;
+      color: #f0d17e;
+    }
     button {
       width: 100%;
       margin-top: 15px;
@@ -128,6 +133,12 @@
         <a href="news.html">Notizie</a>
         <a href="events.html">Eventi</a>
         <a href="recruitment.html">Candidature</a>
+        <a href="staff.html" id="staffLink" class="staff-link" hidden>
+          Pannello Staff
+        </a>
+        <a href="admin.html" id="adminLink" hidden>
+          Pannello SuperAdmin
+        </a>
       </div>
     </section>
 
@@ -163,6 +174,29 @@
         document.getElementById("status").textContent =
           account.status === "active" ? "Attivo" : account.status;
         document.getElementById("accountId").textContent = account.id;
+
+        if (account.status !== "active") {
+          return;
+        }
+
+        if (account.role === "SuperAdmin") {
+          document.getElementById("adminLink").hidden = false;
+        }
+
+        // Il collegamento Staff viene mostrato solo se il server
+        // conferma che l'account può gestire le candidature.
+        try {
+          const staffResponse = await fetch("/api/staff/applications", {
+            credentials: "same-origin",
+            cache: "no-store"
+          });
+
+          if (staffResponse.ok) {
+            document.getElementById("staffLink").hidden = false;
+          }
+        } catch (staffError) {
+          // Se il controllo non riesce, il collegamento resta nascosto.
+        }
 
       } catch (error) {
         message.textContent = "Errore durante il caricamento dell'account.";
