@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pannello Staff | iPugliesi</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #090909;
+      color: #eee;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 6%;
+      background: #111;
+      border-bottom: 1px solid #b89445;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      color: #d6b45e;
+      font-size: 23px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    a { color: #d6b45e; text-decoration: none; }
+
+    main {
+      width: 92%;
+      max-width: 1100px;
+      margin: 35px auto;
+    }
+
+    h1 { color: #d6b45e; margin-bottom: 8px; }
+
+    .subtitle { color: #999; margin-bottom: 28px; }
+
+    .panel {
+      background: #121212;
+      border: 1px solid #292929;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button {
+      background: #d6b45e;
+      color: #111;
+      border: 0;
+      padding: 11px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: #f0d17e; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .reject {
+      background: #772e2e;
+      color: white;
+    }
+
+    .reject:hover { background: #963b3b; }
+
+    .pending {
+      background: #444;
+      color: white;
+    }
+
+    .application {
+      border: 1px solid #333;
+      border-radius: 9px;
+      padding: 18px;
+      margin-top: 15px;
+      background: #0c0c0c;
+    }
+
+    .application h3 {
+      color: #d6b45e;
+      margin-top: 0;
+    }
+
+    .details {
+      color: #bbb;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #333;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    #message {
+      color: #d6b45e;
+      margin-top: 15px;
+      line-height: 1.5;
+    }
+
+    .empty {
+      color: #999;
+      padding: 20px 0;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 18px 5%; }
+      main { width: 92%; margin-top: 25px; }
+      .panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">iPUGLIESI</div>
+  <a href="/dashboard.html">← Torna alla dashboard</a>
+</header>
+
+<main>
+  <h1>Pannello Staff</h1>
+  <p class="subtitle">Gestione delle attività e delle candidature del clan.</p>
+
+  <section class="panel">
+    <div class="top">
+      <div>
+        <h2 style="margin:0">Candidature</h2>
+        <p style="color:#999;margin-bottom:0">Gestisci le richieste di ingresso nel clan.</p>
+      </div>
+      <button id="refreshButton" onclick="loadApplications()">Aggiorna</button>
+    </div>
+
+    <div id="message">Caricamento pannello...</div>
+    <div id="applications"></div>
+  </section>
+</main>
+
+<script>
+  const message = document.getElementById("message");
+  const container = document.getElementById("applications");
+
+  async function api(url, options = {}) {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || data.message || "Errore nella richiesta.");
+    }
+
+    return data;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function getApplications(data) {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data.applications)) return data.applications;
+    if (Array.isArray(data.items)) return data.items;
+    return [];
+  }
+
+  async function checkAccess() {
+    try {
+      const data = await api("/api/me");
+      const account = data.account || data;
+
+      if (!account || !account.id) {
+        window.location.href = "/login.html";
+        return false;
+      }
+
+      if (account.status !== "active") {
+        message.textContent = "Il tuo account non è attivo.";
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      window.location.href = "/login.html";
+      return false;
+    }
+  }
+
+  async function loadApplications() {
+    message.textContent = "Caricamento candidature...";
+    container.innerHTML = "";
+
+    try {
+      const data = await api("/api/staff/applications");
+      const applications = getApplications(data);
+
+      message.textContent = applications.length
+        ? "Candidature trovate: " + applications.length
+        : "Nessuna candidatura presente.";
+
+      if (!applications.length) return;
+
+      applications.forEach(application => {
+        const card = document.createElement("div");
+        card.className = "application";
+
+        const id = Number(application.id);
+        const status = application.status || "In attesa";
+
+        card.innerHTML = `
+          <span class="status">${escapeHTML(status)}</span>
+          <h3>${escapeHTML(application.nickname || "Utente")}</h3>
+          <div class="details">
+            <strong>Discord:</strong> ${escapeHTML(application.discord || "Non indicato")}<br>
+            <strong>Giochi:</strong> ${escapeHTML(application.games || "Non indicati")}<br>
+            <strong>Presentazione:</strong><br>
+            ${escapeHTML(application.message || "Nessun messaggio")}<br>
+            <strong>Data:</strong> ${escapeHTML(application.created_at || "Non disponibile")}
+          </div>
+          <div class="actions">
+            <button onclick="updateApplication(${id}, 'Approvata')">Approva</button>
+            <button class="reject" onclick="updateApplication(${id}, 'Rifiutata')">Rifiuta</button>
+            <button class="pending" onclick="updateApplication(${id}, 'In attesa')">In attesa</button>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  }
+
+  async function updateApplication(id, status) {
+    if (!Number.isInteger(id) || id <= 0) return;
+
+    const confirmed = confirm(
+      "Vuoi impostare questa candidatura come: " + status + "?"
+    );
+
+    if (!confirmed) return;
+
+    message.textContent = "Aggiornamento candidatura...";
+
+    try {
+      await api("/api/staff/applications/" + id, {
+        method: "PATCH",
+        body: JSON.stringify({ status })
+      });
+
+      message.textContent = "Candidatura aggiornata correttamente.";
+      await loadApplications();
+
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  }
+
+  async function start() {
+    const allowed = await checkAccess();
+    if (allowed) await loadApplications();
+  }
+
+  start();
+</script>
+
+</body>
+</html>
