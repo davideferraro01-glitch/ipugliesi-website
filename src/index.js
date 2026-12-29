@@ -15,7 +15,9 @@ function toHex(bytes) {
 }
 
 function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (typeof a !== "string" || typeof b !== "string") {
+    return false;
+  }
 
   let diff = a.length ^ b.length;
   const length = Math.max(a.length, b.length);
@@ -27,6 +29,7 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+// Generazione sicura dell'hash della password.
 async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iterations = 310000;
@@ -34,7 +37,7 @@ async function hashPassword(password) {
   const key = await crypto.subtle.importKey(
     "raw",
     encoder.encode(password),
-    "PBKDF2",
+    { name: "PBKDF2" },
     false,
     ["deriveBits"]
   );
@@ -42,23 +45,31 @@ async function hashPassword(password) {
   const derived = await crypto.subtle.deriveBits(
     {
       name: "PBKDF2",
-      salt,
-      iterations,
+      salt: salt,
+      iterations: iterations,
       hash: "SHA-256"
     },
     key,
     256
   );
 
-  return `pbkdf2$${iterations}$${toHex(salt)}$${toHex(derived)}`;
+  return [
+    "pbkdf2",
+    iterations,
+    toHex(salt),
+    toHex(derived)
+  ].join("$");
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Controllo del Worker e del database.
-    if (url.pathname === "/api/health" && request.method === "GET") {
+    // CONTROLLO DATABASE
+    if (
+      url.pathname === "/api/health" &&
+      request.method === "GET"
+    ) {
       try {
         const result = await env.DB.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
@@ -70,8 +81,14 @@ export default {
           database: "connected",
           tables: (result.results || []).map(row => row.name)
         });
+
       } catch (error) {
-        console.error("ERRORE DATABASE HEALTH:", error);
+        console.error(
+          "ERRORE DATABASE HEALTH:",
+          error?.name,
+          error?.message,
+          error?.stack
+        );
 
         return json({
           ok: false,
@@ -81,8 +98,11 @@ export default {
       }
     }
 
-    // Creazione protetta del primo SuperAdmin.
-    if (url.pathname === "/api/setup-admin" && request.method === "POST") {
+    // CONFIGURAZIONE PRIMO SUPERADMIN
+    if (
+      url.pathname === "/api/setup-admin" &&
+      request.method === "POST"
+    ) {
       try {
         if (!env.ADMIN_SETUP_KEY) {
           return json({
@@ -91,7 +111,8 @@ export default {
           }, 503);
         }
 
-        const contentType = request.headers.get("content-type") || "";
+        const contentType =
+          request.headers.get("content-type") || "";
 
         if (!contentType.includes("application/json")) {
           return json({
@@ -101,9 +122,11 @@ export default {
         }
 
         const body = await request.json();
+
         const setupKey = body.setupKey;
         const password = body.password;
 
+        // Verifica chiave temporanea.
         if (!safeEqual(setupKey, env.ADMIN_SETUP_KEY)) {
           return json({
             ok: false,
@@ -111,6 +134,7 @@ export default {
           }, 403);
         }
 
+        // Verifica password.
         if (
           typeof password !== "string" ||
           password.length < 12 ||
@@ -122,6 +146,7 @@ export default {
           }, 400);
         }
 
+        // Verifica che non esista già un amministratore.
         const existing = await env.DB.prepare(
           "SELECT COUNT(*) AS total FROM admins"
         ).first();
@@ -133,15 +158,22 @@ export default {
           }, 409);
         }
 
+        // Generazione hash password.
         const passwordHash = await hashPassword(password);
 
+        // Creazione del primo amministratore.
         await env.DB.prepare(
           "INSERT INTO admins (username, password_hash) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM admins)"
-        ).bind("SuperAdmin", passwordHash).run();
+        )
+          .bind("SuperAdmin", passwordHash)
+          .run();
 
+        // Verifica creazione.
         const created = await env.DB.prepare(
           "SELECT id FROM admins WHERE username = ?"
-        ).bind("SuperAdmin").first();
+        )
+          .bind("SuperAdmin")
+          .first();
 
         if (!created) {
           return json({
@@ -157,7 +189,12 @@ export default {
         }, 201);
 
       } catch (error) {
-        console.error("ERRORE SETUP ADMIN:", error);
+        console.error(
+          "ERRORE SETUP ADMIN:",
+          error?.name,
+          error?.message,
+          error?.stack
+        );
 
         return json({
           ok: false,
@@ -166,7 +203,7 @@ export default {
       }
     }
 
-    // Tutte le altre richieste vengono servite dal sito.
+    // SERVIZIO FILE STATICI
     return env.ASSETS.fetch(request);
   }
 };
