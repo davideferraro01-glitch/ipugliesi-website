@@ -1,10 +1,14 @@
 
 const encoder = new TextEncoder();
+const SESSION_DURATION = 7 * 24 * 60 * 60;
 
-function json(data, status = 200) {
+function json(data, status = 200, extraHeaders = {}) {
   return Response.json(data, {
     status,
-    headers: { "Cache-Control": "no-store" }
+    headers: {
+      "Cache-Control": "no-store",
+      ...extraHeaders
+    }
   });
 }
 
@@ -29,7 +33,6 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-// Generazione sicura dell'hash della password.
 async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iterations = 100000;
@@ -45,31 +48,123 @@ async function hashPassword(password) {
   const derived = await crypto.subtle.deriveBits(
     {
       name: "PBKDF2",
-      salt: salt,
-      iterations: iterations,
+      salt,
+      iterations,
       hash: "SHA-256"
     },
     key,
     256
   );
 
-  return [
-    "pbkdf2",
-    iterations,
-    toHex(salt),
-    toHex(derived)
-  ].join("$");
+  return `pbkdf2$${iterations}$${toHex(salt)}$${toHex(derived)}`;
+}
+
+async function verifyPassword(password, storedHash) {
+  try {
+    const parts = storedHash.split("$");
+
+    if (parts.length !== 4 || parts[0] !== "pbkdf2") {
+      return false;
+    }
+
+    const iterations = Number(parts[1]);
+
+    if (!Number.isInteger(iterations) || iterations < 1 || iterations > 100000) {
+      return false;
+    }
+
+    const salt = new Uint8Array(
+      parts[2].match(/.{2}/g).map(x => parseInt(x, 16))
+    );
+
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(password),
+      { name: "PBKDF2" },
+      false,
+      ["deriveBits"]
+    );
+
+    const derived = await crypto.subtle.deriveBits(
+      {
+        name: "PBKDF2",
+        salt,
+        iterations,
+        hash: "SHA-256"
+      },
+      key,
+      256
+    );
+
+    return safeEqual(toHex(derived), parts[3]);
+  } catch {
+    return false;
+  }
+}
+
+async function hashToken(token) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    encoder.encode(token)
+  );
+
+  return toHex(digest);
+}
+
+function getCookie(request, name) {
+  const cookie = request.headers.get("Cookie") || "";
+
+  for (const part of cookie.split(";")) {
+    const index = part.indexOf("=");
+
+    if (index < 0) continue;
+
+    const key = part.slice(0, index).trim();
+    const value = part.slice(index + 1).trim();
+
+    if (key === name) return value;
+  }
+
+  return null;
+}
+
+function sessionCookie(token) {
+  return `ipugliesi_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESSION_DURATION}`;
+}
+
+function clearSessionCookie() {
+  return "ipugliesi_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0";
+}
+
+async function getAdmin(request, env) {
+  const token = getCookie(request, "ipugliesi_session");
+
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+    return null;
+  }
+
+  const tokenHash = await hashToken(token);
+  const now = Math.floor(Date.now() / 1000);
+
+  const session = await env.DB.prepare(`
+    SELECT admins.id, admins.username
+    FROM admin_sessions
+    INNER JOIN admins ON admins.id = admin_sessions.admin_id
+    WHERE admin_sessions.token_hash = ?
+    AND admin_sessions.expires_at > ?
+  `).bind(tokenHash, now).first();
+
+  return session || null;
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname;
+    const method = request.method;
 
     // CONTROLLO DATABASE
-    if (
-      url.pathname === "/api/health" &&
-      request.method === "GET"
-    ) {
+    if (path === "/api/health" && method === "GET") {
       try {
         const result = await env.DB.prepare(
           "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
@@ -81,124 +176,137 @@ export default {
           database: "connected",
           tables: (result.results || []).map(row => row.name)
         });
-
       } catch (error) {
-        console.error(
-          "ERRORE DATABASE HEALTH:",
-          error?.name,
-          error?.message,
-          error?.stack
-        );
+        console.error("DATABASE HEALTH:", error?.message);
 
         return json({
           ok: false,
-          project: "iPugliesi",
           database: "error"
         }, 500);
       }
     }
 
-    // CONFIGURAZIONE PRIMO SUPERADMIN
-    if (
-      url.pathname === "/api/setup-admin" &&
-      request.method === "POST"
-    ) {
+    // LOGIN AMMINISTRATORE
+    if (path === "/api/login" && method === "POST") {
       try {
-        if (!env.ADMIN_SETUP_KEY) {
-          return json({
-            ok: false,
-            error: "Configurazione non disponibile."
-          }, 503);
-        }
-
-        const contentType =
-          request.headers.get("content-type") || "";
-
-        if (!contentType.includes("application/json")) {
-          return json({
-            ok: false,
-            error: "Formato richiesta non valido."
-          }, 415);
-        }
-
         const body = await request.json();
-
-        const setupKey = body.setupKey;
+        const username = body.username;
         const password = body.password;
 
-        // Verifica chiave temporanea.
-        if (!safeEqual(setupKey, env.ADMIN_SETUP_KEY)) {
-          return json({
-            ok: false,
-            error: "Chiave non valida."
-          }, 403);
-        }
-
-        // Verifica password.
         if (
+          typeof username !== "string" ||
           typeof password !== "string" ||
-          password.length < 12 ||
+          username.length > 100 ||
+          password.length < 1 ||
           password.length > 128
         ) {
           return json({
             ok: false,
-            error: "La password deve contenere almeno 12 caratteri e non più di 128."
+            error: "Credenziali non valide."
           }, 400);
         }
 
-        // Verifica che non esista già un amministratore.
-        const existing = await env.DB.prepare(
-          "SELECT COUNT(*) AS total FROM admins"
-        ).first();
+        const admin = await env.DB.prepare(
+          "SELECT id, username, password_hash FROM admins WHERE username = ?"
+        ).bind(username).first();
 
-        if (!existing || existing.total !== 0) {
+        if (!admin || !(await verifyPassword(password, admin.password_hash))) {
           return json({
             ok: false,
-            error: "La configurazione iniziale è già stata completata."
-          }, 409);
+            error: "Username o password non corretti."
+          }, 401);
         }
 
-        // Generazione hash password.
-        const passwordHash = await hashPassword(password);
+        // Crea un token casuale per la sessione.
+        const token = toHex(
+          crypto.getRandomValues(new Uint8Array(32))
+        );
 
-        // Creazione del primo amministratore.
+        const tokenHash = await hashToken(token);
+        const expiresAt = Math.floor(Date.now() / 1000) + SESSION_DURATION;
+
+        // Elimina le sessioni scadute.
         await env.DB.prepare(
-          "INSERT INTO admins (username, password_hash) SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM admins)"
-        )
-          .bind("SuperAdmin", passwordHash)
-          .run();
+          "DELETE FROM admin_sessions WHERE expires_at <= ?"
+        ).bind(Math.floor(Date.now() / 1000)).run();
 
-        // Verifica creazione.
-        const created = await env.DB.prepare(
-          "SELECT id FROM admins WHERE username = ?"
-        )
-          .bind("SuperAdmin")
-          .first();
+        // Salva soltanto l'hash del token.
+        await env.DB.prepare(
+          "INSERT INTO admin_sessions (admin_id, token_hash, expires_at) VALUES (?, ?, ?)"
+        ).bind(admin.id, tokenHash, expiresAt).run();
 
-        if (!created) {
+        return json({
+          ok: true,
+          message: "Accesso effettuato.",
+          username: admin.username
+        }, 200, {
+          "Set-Cookie": sessionCookie(token)
+        });
+
+      } catch (error) {
+        console.error("ERRORE LOGIN:", error?.name, error?.message);
+
+        return json({
+          ok: false,
+          error: "Errore durante l'accesso."
+        }, 500);
+      }
+    }
+
+    // VERIFICA SESSIONE
+    if (path === "/api/me" && method === "GET") {
+      try {
+        const admin = await getAdmin(request, env);
+
+        if (!admin) {
           return json({
             ok: false,
-            error: "Creazione non completata. Riprova."
-          }, 409);
+            authenticated: false
+          }, 401);
         }
 
         return json({
           ok: true,
-          message: "Account SuperAdmin creato correttamente.",
-          username: "SuperAdmin"
-        }, 201);
+          authenticated: true,
+          username: admin.username
+        });
 
       } catch (error) {
-        console.error(
-          "ERRORE SETUP ADMIN:",
-          error?.name,
-          error?.message,
-          error?.stack
-        );
+        console.error("ERRORE SESSIONE:", error?.message);
 
         return json({
           ok: false,
-          error: "Errore durante la configurazione iniziale."
+          authenticated: false
+        }, 500);
+      }
+    }
+
+    // LOGOUT
+    if (path === "/api/logout" && method === "POST") {
+      try {
+        const token = getCookie(request, "ipugliesi_session");
+
+        if (token && /^[a-f0-9]{64}$/.test(token)) {
+          const tokenHash = await hashToken(token);
+
+          await env.DB.prepare(
+            "DELETE FROM admin_sessions WHERE token_hash = ?"
+          ).bind(tokenHash).run();
+        }
+
+        return json({
+          ok: true,
+          message: "Disconnessione effettuata."
+        }, 200, {
+          "Set-Cookie": clearSessionCookie()
+        });
+
+      } catch (error) {
+        console.error("ERRORE LOGOUT:", error?.message);
+
+        return json({
+          ok: false,
+          error: "Errore durante la disconnessione."
         }, 500);
       }
     }
