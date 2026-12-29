@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurazione SuperAdmin | iPugliesi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #080808;
+      color: #f5f0df;
+      font-family: Arial, sans-serif;
+    }
+    .panel {
+      width: 100%;
+      max-width: 430px;
+      padding: 35px 28px;
+      background: #151515;
+      border: 1px solid #a88739;
+      border-radius: 15px;
+      box-shadow: 0 15px 50px #000;
+    }
+    h1 {
+      text-align: center;
+      color: #d7b45b;
+      letter-spacing: 2px;
+      font-size: 25px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #aaa;
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      color: #d7b45b;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #555;
+      border-radius: 7px;
+      background: #090909;
+      color: white;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 25px;
+      border: 0;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #d7b45b, #94712d);
+      color: #080808;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; }
+    #message {
+      margin-top: 20px;
+      text-align: center;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .note {
+      margin-top: 22px;
+      color: #888;
+      font-size: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>iPUGLIESI</h1>
+    <p class="subtitle">Configurazione amministratore principale</p>
+
+    <form id="setupForm">
+      <label>Nome utente</label>
+      <input value="SuperAdmin" disabled>
+
+      <label>Chiave temporanea</label>
+      <input
+        id="setupKey"
+        type="password"
+        autocomplete="off"
+        required
+        placeholder="Inserisci la chiave Cloudflare">
+
+      <label>Nuova password</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="new-password"
+        minlength="12"
+        maxlength="128"
+        required
+        placeholder="Almeno 12 caratteri">
+
+      <label>Conferma password</label>
+      <input
+        id="confirmPassword"
+        type="password"
+        autocomplete="new-password"
+        minlength="12"
+        maxlength="128"
+        required
+        placeholder="Ripeti la password">
+
+      <button id="submitButton" type="submit">
+        CREA ACCOUNT SUPERADMIN
+      </button>
+    </form>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <p class="note">
+      Accesso riservato alla configurazione iniziale del clan.
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("setupForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const setupKey = document.getElementById("setupKey").value;
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        message.textContent = "Le password non coincidono.";
+        message.style.color = "#ff7777";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "Creazione account in corso...";
+      message.style.color = "#d7b45b";
+
+      try {
+        const response = await fetch("/api/setup-admin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ setupKey, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Creazione non riuscita.");
+        }
+
+        form.reset();
+        form.style.display = "none";
+        message.textContent =
+          "Account SuperAdmin creato correttamente! La configurazione iniziale è terminata.";
+        message.style.color = "#72d69a";
+
+      } catch (error) {
+        message.textContent = error.message || "Errore di connessione.";
+        message.style.color = "#ff7777";
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
