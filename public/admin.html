@@ -7,12 +7,14 @@
   <title>iPugliesi | Pannello SuperAdmin</title>
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       background: #090909;
       color: #eee;
       font-family: Arial, sans-serif;
     }
+
     header {
       padding: 22px;
       background: #111;
@@ -23,11 +25,13 @@
       flex-wrap: wrap;
       gap: 12px;
     }
+
     header h1 {
       margin: 0;
       color: #d6b568;
       letter-spacing: 2px;
     }
+
     button {
       background: #c5a052;
       color: #111;
@@ -37,11 +41,18 @@
       font-weight: bold;
       cursor: pointer;
     }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
     main {
       max-width: 1200px;
       margin: auto;
       padding: 25px 18px;
     }
+
     .welcome {
       border: 1px solid #80662f;
       background: linear-gradient(120deg, #19150c, #101010);
@@ -49,58 +60,91 @@
       border-radius: 10px;
       margin-bottom: 25px;
     }
-    .welcome h2 { color: #d6b568; margin-top: 0; }
+
+    .welcome h2,
+    .panel h2 {
+      color: #d6b568;
+    }
+
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 15px;
       margin-bottom: 25px;
     }
+
     .stat, .panel {
       background: #141414;
       border: 1px solid #333;
       border-radius: 9px;
       padding: 20px;
     }
+
     .stat span {
       display: block;
       color: #aaa;
       margin-bottom: 10px;
     }
+
     .stat strong {
       color: #d6b568;
       font-size: 27px;
     }
-    .panel h2 { color: #d6b568; }
-    .table-wrap { overflow-x: auto; }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       min-width: 650px;
     }
+
     th, td {
       padding: 13px;
       text-align: left;
       border-bottom: 1px solid #333;
     }
+
     th { color: #d6b568; }
+
     select {
       background: #222;
       color: white;
       border: 1px solid #555;
       padding: 8px;
       border-radius: 5px;
+      max-width: 190px;
     }
+
     .status { color: #77d99a; }
     .error { color: #ff7777; }
     .muted { color: #999; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .secondary {
       background: #333;
       color: white;
     }
+
+    .superadmin {
+      color: #d6b568;
+      font-weight: bold;
+    }
+
+    .role-label {
+      color: #d6b568;
+      font-weight: bold;
+    }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -109,10 +153,11 @@
 </header>
 
 <main>
+
   <section class="welcome">
     <h2>Pannello SuperAdmin</h2>
-    <p>Benvenuto nel centro di controllo del clan.</p>
-    <p class="muted" id="admin-name">Verifica account in corso...</p>
+    <p>Centro di controllo del clan iPugliesi.</p>
+    <p class="muted" id="admin-name">Verifica account...</p>
   </section>
 
   <section class="stats">
@@ -120,10 +165,12 @@
       <span>Account registrati</span>
       <strong id="total">—</strong>
     </div>
+
     <div class="stat">
       <span>Account attivi</span>
       <strong id="active">—</strong>
     </div>
+
     <div class="stat">
       <span>Account sospesi</span>
       <strong id="suspended">—</strong>
@@ -146,12 +193,16 @@
             <th>Azioni</th>
           </tr>
         </thead>
+
         <tbody id="accounts">
-          <tr><td colspan="5">Caricamento...</td></tr>
+          <tr>
+            <td colspan="5">Caricamento...</td>
+          </tr>
         </tbody>
       </table>
     </div>
   </section>
+
 </main>
 
 <script>
@@ -211,20 +262,24 @@ async function loadAccounts() {
     }
 
     document.getElementById("admin-name").textContent =
-      "Account: " + me.account.username;
+      "Account: " + me.account.username + " | SuperAdmin";
 
     const data = await api("/api/admin/accounts");
     accounts = data.accounts || [];
 
     document.getElementById("total").textContent = accounts.length;
+
     document.getElementById("active").textContent =
       accounts.filter(a => a.status === "active").length;
+
     document.getElementById("suspended").textContent =
       accounts.filter(a => a.status === "suspended").length;
 
     renderAccounts();
+
   } catch (error) {
     message(error.message, true);
+
     document.getElementById("accounts").innerHTML =
       "<tr><td colspan='5'>Impossibile caricare gli account.</td></tr>";
   }
@@ -244,18 +299,57 @@ function renderAccounts() {
     username.textContent = account.username;
 
     const roleCell = document.createElement("td");
-    const roleSelect = document.createElement("select");
 
-    roles.forEach(role => {
-      const option = document.createElement("option");
-      option.value = role;
-      option.textContent = role;
-      option.selected = account.role === role;
-      roleSelect.appendChild(option);
-    });
+    const isRoot = account.username.toLowerCase() === "superadmin";
 
-    roleSelect.disabled = account.role === "SuperAdmin";
-    roleCell.appendChild(roleSelect);
+    if (isRoot) {
+      const rootLabel = document.createElement("span");
+      rootLabel.textContent = "SuperAdmin";
+      rootLabel.className = "superadmin";
+      roleCell.appendChild(rootLabel);
+    } else {
+      const roleSelect = document.createElement("select");
+
+      roles.forEach(role => {
+        const option = document.createElement("option");
+        option.value = role;
+        option.textContent = role;
+        option.selected = account.role === role;
+        roleSelect.appendChild(option);
+      });
+
+      roleCell.appendChild(roleSelect);
+
+      const save = document.createElement("button");
+      save.textContent = "Salva";
+
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+
+        try {
+          await api("/api/admin/accounts/" + account.id, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              role: roleSelect.value,
+              status: account.status
+            })
+          });
+
+          message("Ruolo aggiornato correttamente.");
+          await loadAccounts();
+
+        } catch (error) {
+          message(error.message, true);
+          save.disabled = false;
+        }
+      });
+
+      roleCell.appendChild(document.createTextNode(" "));
+      roleCell.appendChild(save);
+    }
 
     const statusCell = document.createElement("td");
     statusCell.textContent = account.status;
@@ -263,69 +357,51 @@ function renderAccounts() {
       account.status === "active" ? "status" : "error";
 
     const actions = document.createElement("td");
-    const save = document.createElement("button");
-    save.textContent = "Salva";
 
-    save.disabled = account.role === "SuperAdmin";
+    if (!isRoot) {
+      const statusButton = document.createElement("button");
 
-    save.addEventListener("click", async () => {
-      save.disabled = true;
+      statusButton.className = "secondary";
 
-      try {
-        await api("/api/admin/accounts/" + account.id, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            role: roleSelect.value,
-            status: account.status
-          })
-        });
+      statusButton.textContent =
+        account.status === "active" ? "Sospendi" : "Riattiva";
 
-        message("Ruolo aggiornato correttamente.");
-        await loadAccounts();
-      } catch (error) {
-        message(error.message, true);
-        save.disabled = false;
-      }
-    });
+      statusButton.addEventListener("click", async () => {
+        const newStatus =
+          account.status === "active" ? "suspended" : "active";
 
-    const statusButton = document.createElement("button");
-    statusButton.className = "secondary";
-    statusButton.textContent =
-      account.status === "active" ? "Sospendi" : "Riattiva";
+        if (!confirm("Confermi la modifica dello stato dell'account?")) {
+          return;
+        }
 
-    statusButton.disabled = account.role === "SuperAdmin";
+        statusButton.disabled = true;
 
-    statusButton.addEventListener("click", async () => {
-      const newStatus =
-        account.status === "active" ? "suspended" : "active";
+        try {
+          await api("/api/admin/accounts/" + account.id, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              role: account.role,
+              status: newStatus
+            })
+          });
 
-      if (!confirm("Confermi la modifica dello stato dell'account?")) {
-        return;
-      }
+          message("Stato account aggiornato.");
+          await loadAccounts();
 
-      statusButton.disabled = true;
+        } catch (error) {
+          message(error.message, true);
+          statusButton.disabled = false;
+        }
+      });
 
-      try {
-        await api("/api/admin/accounts/" + account.id, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            role: roleSelect.value,
-            status: newStatus
-          })
-        });
-
-        message("Stato account aggiornato.");
-        await loadAccounts();
-      } catch (error) {
-        message(error.message, true);
-        statusButton.disabled = false;
-      }
-    });
-
-    actions.className = "actions";
-    actions.append(save, statusButton);
+      actions.appendChild(statusButton);
+    } else {
+      actions.textContent = "Protetto";
+      actions.className = "superadmin";
+    }
 
     tr.append(id, username, roleCell, statusCell, actions);
     tbody.appendChild(tr);
@@ -334,7 +410,9 @@ function renderAccounts() {
 
 async function logout() {
   try {
-    await api("/api/logout", { method: "POST" });
+    await api("/api/logout", {
+      method: "POST"
+    });
   } finally {
     location.href = "/login.html";
   }
