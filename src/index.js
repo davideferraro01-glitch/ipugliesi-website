@@ -128,7 +128,11 @@ function clearSessionCookie() {
 }
 
 function isSuperAdmin(account) {
-  return account.username.toLowerCase() === "superadmin";
+  return Boolean(
+    account &&
+    account.username.toLowerCase() === "superadmin" &&
+    account.role === "SuperAdmin"
+  );
 }
 
 function publicAccount(account) {
@@ -136,7 +140,9 @@ function publicAccount(account) {
     id: account.id,
     username: account.username,
     email: account.email,
-    role: isSuperAdmin(account) ? "SuperAdmin" : account.role,
+    role: account.username.toLowerCase() === "superadmin"
+      ? "SuperAdmin"
+      : account.role,
     status: account.status
   };
 }
@@ -144,7 +150,7 @@ function publicAccount(account) {
 function validOrigin(request) {
   const origin = request.headers.get("Origin");
 
-  if (!origin) return true;
+  if (!origin) return false;
 
   return origin === new URL(request.url).origin;
 }
@@ -215,7 +221,10 @@ export default {
     if (path === "/api/register" && method === "POST") {
       try {
         if (!validOrigin(request)) {
-          return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+          return json({
+            ok: false,
+            error: "Richiesta non autorizzata."
+          }, 403);
         }
 
         const body = await request.json();
@@ -235,7 +244,7 @@ export default {
         if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)) {
           return json({
             ok: false,
-            error: "Username: usa da 3 a 24 caratteri, lettere, numeri, punti, trattini o underscore."
+            error: "Username non valido. Usa da 3 a 24 caratteri."
           }, 400);
         }
 
@@ -301,11 +310,14 @@ export default {
       }
     }
 
-    // LOGIN PER TUTTI GLI UTENTI
+    // LOGIN
     if (path === "/api/login" && method === "POST") {
       try {
         if (!validOrigin(request)) {
-          return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+          return json({
+            ok: false,
+            error: "Richiesta non autorizzata."
+          }, 403);
         }
 
         const body = await request.json();
@@ -363,7 +375,7 @@ export default {
       }
     }
 
-    // VERIFICA ACCOUNT COLLEGATO
+    // VERIFICA ACCOUNT
     if (path === "/api/me" && method === "GET") {
       try {
         const account = await getAccount(request, env);
@@ -394,7 +406,10 @@ export default {
     if (path === "/api/logout" && method === "POST") {
       try {
         if (!validOrigin(request)) {
-          return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+          return json({
+            ok: false,
+            error: "Richiesta non autorizzata."
+          }, 403);
         }
 
         const token = getCookie(request, "ipugliesi_session");
@@ -419,6 +434,159 @@ export default {
         return json({
           ok: false,
           error: "Errore durante la disconnessione."
+        }, 500);
+      }
+    }
+
+    // PROTEZIONE PAGINA AMMINISTRATIVA
+    if (path === "/admin.html" && method === "GET") {
+      const account = await getAccount(request, env);
+
+      if (!account || account.status !== "active") {
+        return Response.redirect(
+          new URL("/login.html", url),
+          302
+        );
+      }
+
+      if (!isSuperAdmin(account)) {
+        return new Response("Accesso non autorizzato.", {
+          status: 403,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    }
+
+    // ELENCO ACCOUNT - SOLO SUPERADMIN
+    if (path === "/api/admin/accounts" && method === "GET") {
+      try {
+        const account = await getAccount(request, env);
+
+        if (!account || account.status !== "active" ||
+            !isSuperAdmin(account)) {
+          return json({
+            ok: false,
+            error: "Accesso negato."
+          }, 403);
+        }
+
+        const result = await env.DB.prepare(`
+          SELECT id, username, email, role, status, created_at
+          FROM accounts
+          ORDER BY id ASC
+        `).all();
+
+        return json({
+          ok: true,
+          accounts: result.results || []
+        });
+
+      } catch (error) {
+        console.error("ERRORE ELENCO ACCOUNT:", error?.message);
+
+        return json({
+          ok: false,
+          error: "Impossibile caricare gli account."
+        }, 500);
+      }
+    }
+
+    // MODIFICA RUOLO E STATO - SOLO SUPERADMIN
+    if (/^\/api\/admin\/accounts\/\d+$/.test(path) && method === "PATCH") {
+      try {
+        if (!validOrigin(request)) {
+          return json({
+            ok: false,
+            error: "Richiesta non autorizzata."
+          }, 403);
+        }
+
+        const account = await getAccount(request, env);
+
+        if (!account || account.status !== "active" ||
+            !isSuperAdmin(account)) {
+          return json({
+            ok: false,
+            error: "Accesso negato."
+          }, 403);
+        }
+
+        const targetId = Number(path.split("/").pop());
+        const body = await request.json();
+
+        const allowedRoles = [
+          "Founder",
+          "Co-Founder",
+          "Admin",
+          "Moderatore",
+          "Responsabile Operativo",
+          "Caposquadra",
+          "Veterano",
+          "Elite",
+          "Membro",
+          "Recluta",
+          "Aspirante"
+        ];
+
+        if (
+          !Number.isSafeInteger(targetId) ||
+          !allowedRoles.includes(body.role) ||
+          !["active", "suspended"].includes(body.status)
+        ) {
+          return json({
+            ok: false,
+            error: "Ruolo o stato non valido."
+          }, 400);
+        }
+
+        const target = await env.DB.prepare(`
+          SELECT id, username, role
+          FROM accounts
+          WHERE id = ?
+        `).bind(targetId).first();
+
+        if (!target) {
+          return json({
+            ok: false,
+            error: "Account non trovato."
+          }, 404);
+        }
+
+        if (
+          target.username.toLowerCase() === "superadmin" ||
+          target.role === "SuperAdmin" ||
+          target.id === account.id
+        ) {
+          return json({
+            ok: false,
+            error: "Non puoi modificare l'account SuperAdmin."
+          }, 403);
+        }
+
+        await env.DB.prepare(`
+          UPDATE accounts
+          SET role = ?, status = ?
+          WHERE id = ?
+        `).bind(body.role, body.status, targetId).run();
+
+        if (body.status === "suspended") {
+          await env.DB.prepare(`
+            DELETE FROM admin_sessions
+            WHERE admin_id = ?
+          `).bind(targetId).run();
+        }
+
+        return json({
+          ok: true,
+          message: "Account aggiornato correttamente."
+        });
+
+      } catch (error) {
+        console.error("ERRORE MODIFICA ACCOUNT:", error?.message);
+
+        return json({
+          ok: false,
+          error: "Errore durante la modifica dell'account."
         }, 500);
       }
     }
