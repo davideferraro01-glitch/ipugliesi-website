@@ -6,7 +6,7 @@
 <title>Reclutamento | iPugliesi</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script defer src="site.js?v=20261230-2"></script>
+<script defer src="site.js?v=20261230-3"></script>
 </head>
 <body>
 
@@ -15,7 +15,7 @@
 <span class="brand-mark">iP</span>
 <span>iPUGLIESI<small>OFFICIAL CLAN</small></span>
 </a>
-<button class="menu-toggle" aria-label="Apri menu">☰</button>
+<button class="menu-toggle" aria-label="Apri menu" aria-expanded="false">☰</button>
 <nav class="main-nav">
 <a href="index.html">Home</a>
 <a href="clan.html">Il Clan</a>
@@ -43,7 +43,25 @@
 <p>Compila il modulo e invia la tua candidatura direttamente al nostro portale. Il nostro staff la valuterà.</p>
 </div>
 
-<form class="apply-form" id="apply-form">
+<div id="application-area">
+
+<div id="login-required" hidden>
+<h3>ACCEDI AL PORTALE</h3>
+<p>Per candidarti al clan devi prima creare un account oppure accedere al tuo account iPugliesi.</p>
+<div class="hero-actions">
+<a class="button button-gold" href="register.html">REGISTRATI ↗</a>
+<a class="button button-ghost" href="login.html">ACCEDI</a>
+</div>
+</div>
+
+<div id="application-status" hidden>
+<p class="eyebrow">STATO CANDIDATURA</p>
+<h3 id="status-title"></h3>
+<p id="status-message"></p>
+<div id="status-action"></div>
+</div>
+
+<form class="apply-form" id="apply-form" hidden>
 <label>
 Nickname
 <input name="nickname" required maxlength="40" placeholder="Il tuo nickname">
@@ -73,10 +91,10 @@ Perché vuoi entrare?
 VERIFICA ACCESSO...
 </button>
 
-<p class="form-note" id="form-note" role="status">
-Verifica del tuo account in corso...
-</p>
+<p class="form-note" id="form-note" role="status"></p>
 </form>
+
+</div>
 </section>
 </main>
 
@@ -96,88 +114,176 @@ const form = document.getElementById("apply-form");
 const note = document.getElementById("form-note");
 const button = document.getElementById("submit-application");
 
+const loginRequired = document.getElementById("login-required");
+const statusArea = document.getElementById("application-status");
+const statusTitle = document.getElementById("status-title");
+const statusMessage = document.getElementById("status-message");
+const statusAction = document.getElementById("status-action");
+
 let loggedIn = false;
 
-async function checkLogin() {
-try {
-const response = await fetch("/api/me", {
-credentials: "same-origin",
-cache: "no-store"
+function showStatus(title, message, action = "") {
+  form.hidden = true;
+  loginRequired.hidden = true;
+  statusArea.hidden = false;
+
+  statusTitle.textContent = title;
+  statusMessage.textContent = message;
+  statusAction.innerHTML = action;
+}
+
+async function checkApplication() {
+  try {
+    const response = await fetch("/api/me", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    const accountData = await response.json();
+
+    if (!response.ok ||
+        !accountData.authenticated ||
+        !accountData.account ||
+        accountData.account.status !== "active") {
+      form.hidden = true;
+      statusArea.hidden = true;
+      loginRequired.hidden = false;
+      return;
+    }
+
+    loggedIn = true;
+
+    const applicationsResponse = await fetch("/api/my-applications", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    const applicationsData = await applicationsResponse.json();
+
+    if (!applicationsResponse.ok) {
+      showStatus(
+        "VERIFICA NON RIUSCITA",
+        "Non è stato possibile controllare lo stato della candidatura. Ricarica la pagina."
+      );
+      return;
+    }
+
+    const applications = Array.isArray(applicationsData)
+      ? applicationsData
+      : (applicationsData.applications || []);
+
+    if (applications.length > 0) {
+      const latest = applications[0];
+      const status = String(latest.status || "").toLowerCase();
+
+      if (status === "in attesa") {
+        showStatus(
+          "CANDIDATURA IN ATTESA",
+          "Hai già effettuato la candidatura. Il nostro staff la sta esaminando. Ti invitiamo ad attendere una risposta."
+        );
+        return;
+      }
+
+      if (status === "approvata") {
+        showStatus(
+          "CANDIDATURA APPROVATA!",
+          "Complimenti! La tua candidatura è stata accettata. Benvenuto negli iPugliesi! Vai nella tua Dashboard per accedere alla tua area riservata.",
+          '<a class="button button-gold" href="dashboard.html">VAI ALLA DASHBOARD ↗</a>'
+        );
+        return;
+      }
+
+      if (status === "rifiutata") {
+        showStatus(
+          "CANDIDATURA NON ACCETTATA",
+          "La tua precedente candidatura è stata rifiutata. Puoi presentare una nuova candidatura compilando il modulo."
+        );
+
+        form.hidden = false;
+        button.disabled = false;
+        button.textContent = "INVIA NUOVA CANDIDATURA ↗";
+        return;
+      }
+    }
+
+    form.hidden = false;
+    loginRequired.hidden = true;
+    statusArea.hidden = true;
+
+    button.disabled = false;
+    button.textContent = "INVIA CANDIDATURA ↗";
+    note.textContent = "Account riconosciuto. Puoi candidarti.";
+
+  } catch (error) {
+    showStatus(
+      "ERRORE DI CONNESSIONE",
+      "Non è stato possibile verificare il tuo account o la candidatura. Ricarica la pagina e riprova."
+    );
+  }
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!loggedIn) {
+    loginRequired.hidden = false;
+    form.hidden = true;
+    return;
+  }
+
+  if (!form.reportValidity()) return;
+
+  const data = new FormData(form);
+
+  const payload = {
+    nickname: String(data.get("nickname") || "").trim(),
+    discord: String(data.get("discord") || "").trim(),
+    games: String(data.get("games") || "").trim(),
+    message: "Età: " + String(data.get("age") || "") +
+      "\n\n" + String(data.get("message") || "").trim()
+  };
+
+  button.disabled = true;
+  button.textContent = "INVIO IN CORSO...";
+  note.textContent = "Invio della candidatura in corso...";
+
+  try {
+    const response = await fetch("/api/applications", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      if (
+        response.status === 409 ||
+        String(result.error || "").toLowerCase().includes("candidatura")
+      ) {
+        await checkApplication();
+        return;
+      }
+
+      throw new Error(result.error || "Invio non riuscito.");
+    }
+
+    showStatus(
+      "CANDIDATURA INVIATA!",
+      "La tua candidatura è stata registrata correttamente. Il nostro staff la valuterà e potrai controllarne l'esito tornando su questa pagina."
+    );
+
+  } catch (error) {
+    note.textContent = error.message || "Errore durante l'invio.";
+    button.disabled = false;
+    button.textContent = "RIPROVA INVIO ↗";
+  }
 });
 
-const data = await response.json();
-
-if (!response.ok || !data.authenticated ||
-!data.account || data.account.status !== "active") {
-note.textContent = "Accedi al tuo account iPugliesi per candidarti.";
-button.disabled = true;
-return;
-}
-
-loggedIn = true;
-button.disabled = false;
-button.textContent = "INVIA CANDIDATURA ↗";
-note.textContent = "Account riconosciuto. Puoi inviare la candidatura.";
-
-} catch (error) {
-note.textContent = "Errore di connessione. Ricarica la pagina.";
-button.disabled = true;
-}
-}
-
-form.addEventListener("submit", async (event) => {
-event.preventDefault();
-event.stopImmediatePropagation();
-
-if (!loggedIn) {
-note.textContent = "Devi accedere al portale prima di candidarti.";
-return;
-}
-
-if (!form.reportValidity()) return;
-
-const data = new FormData(form);
-
-const payload = {
-nickname: String(data.get("nickname") || "").trim(),
-discord: String(data.get("discord") || "").trim(),
-games: String(data.get("games") || "").trim(),
-message: "Età: " + String(data.get("age") || "") +
-"\n\n" + String(data.get("message") || "").trim()
-};
-
-button.disabled = true;
-button.textContent = "INVIO IN CORSO...";
-note.textContent = "Invio della candidatura in corso...";
-
-try {
-const response = await fetch("/api/applications", {
-method: "POST",
-credentials: "same-origin",
-headers: {
-"Content-Type": "application/json"
-},
-body: JSON.stringify(payload)
-});
-
-const result = await response.json();
-
-if (!response.ok) {
-throw new Error(result.error || "Invio non riuscito.");
-}
-
-form.reset();
-note.textContent = "Candidatura inviata correttamente! Lo staff la valuterà.";
-button.textContent = "CANDIDATURA INVIATA";
-
-} catch (error) {
-note.textContent = error.message || "Errore durante l'invio.";
-button.disabled = false;
-button.textContent = "RIPROVA INVIO ↗";
-}
-});
-
-checkLogin();
+checkApplication();
 })();
 </script>
 
