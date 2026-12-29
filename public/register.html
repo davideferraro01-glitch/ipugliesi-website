@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrazione | iPugliesi</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .register {
+      width: 100%;
+      max-width: 440px;
+      padding: 35px 28px;
+      background: #111;
+      border: 1px solid #92712e;
+      border-radius: 16px;
+      box-shadow: 0 0 35px #c49a3a18;
+      text-align: center;
+    }
+
+    .logo {
+      color: #d6ad55;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      margin-bottom: 12px;
+    }
+
+    h1 { font-size: 23px; margin: 12px 0; }
+
+    p {
+      color: #999;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 8px 0;
+      border: 1px solid #39332a;
+      border-radius: 8px;
+      background: #080808;
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
+
+    input:focus { border-color: #c49a3a; }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #e0bd69, #98712b);
+      color: #080808;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; }
+
+    #message {
+      min-height: 22px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: #ff7777;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 18px;
+      color: #c49a3a;
+      text-decoration: none;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #777;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="register">
+    <div class="logo">iPUGLIESI</div>
+
+    <h1>Crea il tuo account</h1>
+
+    <p>
+      Registrati al portale ufficiale iPugliesi.
+      Dopo la registrazione potrai presentare la tua candidatura.
+    </p>
+
+    <form id="registerForm">
+      <input
+        id="username"
+        type="text"
+        placeholder="Username"
+        minlength="3"
+        maxlength="24"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        id="email"
+        type="email"
+        placeholder="Indirizzo email"
+        maxlength="254"
+        autocomplete="email"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Password (minimo 8 caratteri)"
+        minlength="8"
+        maxlength="128"
+        autocomplete="new-password"
+        required
+      >
+
+      <input
+        id="confirmPassword"
+        type="password"
+        placeholder="Conferma password"
+        minlength="8"
+        maxlength="128"
+        autocomplete="new-password"
+        required
+      >
+
+      <button id="submitButton" type="submit">
+        CREA ACCOUNT
+      </button>
+    </form>
+
+    <div id="message" role="status"></div>
+
+    <a href="/login.html">Hai già un account? Accedi</a>
+    <br>
+    <a href="/">← Torna al sito</a>
+
+    <div class="note">
+      La registrazione non comporta automaticamente l'ingresso nel clan.
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.style.color = "#ff7777";
+      message.textContent = "";
+
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        message.textContent = "Le password non coincidono.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "REGISTRAZIONE IN CORSO...";
+
+      try {
+        const response = await fetch("/api/register", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            username: document.getElementById("username").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            password
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || "Errore durante la registrazione.");
+        }
+
+        message.style.color = "#d6ad55";
+        message.textContent = "Account creato! Ti stiamo portando al portale...";
+
+        window.location.href = "/recruitment.html";
+
+      } catch (error) {
+        message.style.color = "#ff7777";
+        message.textContent = error.message || "Errore durante la registrazione.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "CREA ACCOUNT";
+      }
+    });
+  </script>
+</body>
+</html>
