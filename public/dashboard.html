@@ -2,127 +2,495 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>iPugliesi | Area personale</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    body {
-      background: #090909;
-      color: #eee;
-      font-family: Arial, sans-serif;
-      margin: 0;
-    }
-    .dashboard {
-      max-width: 1000px;
-      margin: 55px auto;
-      padding: 20px;
-    }
-    .header {
-      border-bottom: 1px solid #b99745;
-      padding-bottom: 22px;
-      margin-bottom: 30px;
-    }
-    .brand {
-      color: #d6b45e;
-      letter-spacing: 4px;
-      font-size: 13px;
-    }
-    h1 {
-      font-size: 30px;
-      margin-bottom: 8px;
-    }
-    .gold { color: #d6b45e; }
-    .panel {
-      background: #151515;
-      border: 1px solid #34302a;
-      border-radius: 12px;
-      padding: 25px;
-      margin-bottom: 22px;
-    }
-    .info {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 15px;
-    }
-    .info-item {
-      background: #202020;
-      padding: 17px;
-      border-radius: 8px;
-    }
-    .info-item small {
-      display: block;
-      color: #aaa;
-      margin-bottom: 9px;
-    }
-    .info-item strong {
-      color: #d6b45e;
-      font-size: 17px;
-    }
-    .links {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-    }
-    .links a, button {
-      display: block;
-      background: #211d13;
-      border: 1px solid #a8893f;
-      border-radius: 8px;
-      color: #e4c36e;
-      padding: 16px;
-      text-decoration: none;
-      text-align: center;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .links a:hover, button:hover {
-      background: #3a3019;
-    }
-    .links .staff-link {
-      background: #332711;
-      border-color: #d6b45e;
-      color: #f0d17e;
-    }
-    .links .member-link {
-      background: #3b3018;
-      border: 1px solid #e4c36e;
-      color: #ffe49a;
-      box-shadow: 0 0 12px rgba(214, 180, 94, 0.15);
-    }
-    button {
-      width: 100%;
-      margin-top: 15px;
-    }
-    .message {
-      color: #aaa;
-      text-align: center;
-      padding: 20px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Area personale del portale ufficiale iPugliesi.">
+<title>Dashboard | iPugliesi</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root{
+  --black:#050505;
+  --surface:#111111;
+  --gold:#D6B45E;
+  --gold-light:#F0D58B;
+  --silver:#C5CAD2;
+  --white:#FFFFFF;
+  --muted:#B8B8BE;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--black);
+  color:var(--white);
+  font-family:'Manrope',sans-serif;
+}
+
+a{color:inherit;text-decoration:none}
+
+.container{
+  width:min(1180px,calc(100% - 48px));
+  margin:0 auto;
+}
+
+/* HEADER */
+
+.dashboard-header{
+  border-bottom:1px solid rgba(214,180,94,.25);
+  background:rgba(5,5,5,.95);
+}
+
+.header-inner{
+  min-height:82px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:.12em;
+}
+
+.brand-mark{
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--gold);
+  border-radius:10px;
+  color:var(--gold-light);
+  font-size:16px;
+  letter-spacing:-.08em;
+}
+
+.brand small{
+  display:block;
+  color:var(--gold);
+  font-size:9px;
+  letter-spacing:.2em;
+  margin-top:4px;
+}
+
+.header-label{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+/* HERO */
+
+.dashboard-hero{
+  position:relative;
+  overflow:hidden;
+  padding:95px 0 75px;
+  background:
+    radial-gradient(ellipse at 85% 20%,rgba(214,180,94,.15),transparent 40%),
+    radial-gradient(ellipse at 10% 100%,rgba(197,202,210,.06),transparent 40%),
+    #070707;
+  border-bottom:1px solid rgba(214,180,94,.25);
+}
+
+.dashboard-hero::after{
+  content:"iP";
+  position:absolute;
+  right:4%;
+  bottom:-115px;
+  font-size:clamp(230px,35vw,430px);
+  font-weight:800;
+  letter-spacing:-.12em;
+  color:rgba(255,255,255,.025);
+  pointer-events:none;
+}
+
+.hero-content{
+  position:relative;
+  z-index:1;
+}
+
+.eyebrow{
+  color:var(--gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  margin-bottom:22px;
+}
+
+.dashboard-hero h1{
+  font-size:clamp(48px,8vw,95px);
+  line-height:.95;
+  letter-spacing:-.075em;
+  margin:0;
+  font-weight:800;
+}
+
+.dashboard-hero h1 span{
+  background:linear-gradient(100deg,#fff,var(--gold-light),var(--gold));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero-description{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.9;
+  max-width:540px;
+  margin-top:24px;
+}
+
+/* CONTENUTO */
+
+.dashboard-content{
+  padding:65px 0 110px;
+}
+
+.section-heading{
+  margin-bottom:25px;
+}
+
+.section-heading h2{
+  margin:0;
+  font-size:clamp(25px,4vw,36px);
+  letter-spacing:-.05em;
+}
+
+.section-heading p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin:9px 0 0;
+}
+
+.panel{
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(214,180,94,.07),transparent 45%),
+    linear-gradient(145deg,#191815,#0d0d0f);
+  border:1px solid rgba(214,180,94,.23);
+  border-radius:18px;
+  padding:30px;
+  margin-bottom:35px;
+}
+
+.welcome-title{
+  font-size:23px;
+  letter-spacing:-.04em;
+  margin:0 0 8px;
+}
+
+.welcome-description{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin:0 0 28px;
+}
+
+.gold{color:var(--gold-light)}
+
+.info-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+
+.info-item{
+  min-width:0;
+  padding:20px;
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(197,202,210,.10);
+  border-radius:11px;
+}
+
+.info-item small{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.16em;
+  margin-bottom:12px;
+}
+
+.info-item strong{
+  display:block;
+  color:var(--gold-light);
+  font-size:16px;
+  overflow-wrap:anywhere;
+}
+
+/* LINK CARDS */
+
+.links-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+
+.link-card{
+  min-height:145px;
+  padding:23px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:18px;
+  background:linear-gradient(145deg,#191919,#101010);
+  border:1px solid rgba(197,202,210,.13);
+  border-radius:13px;
+  transition:transform .25s,border-color .25s,background .25s;
+}
+
+.link-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(214,180,94,.65);
+  background:linear-gradient(145deg,#211e17,#111);
+}
+
+.link-icon{
+  color:var(--gold);
+  font-size:22px;
+}
+
+.link-card strong{
+  display:block;
+  font-size:14px;
+  letter-spacing:-.02em;
+}
+
+.link-card small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:6px;
+  line-height:1.6;
+}
+
+.link-arrow{
+  color:var(--gold);
+  font-size:18px;
+  align-self:flex-end;
+}
+
+.special-card{
+  background:linear-gradient(145deg,#282115,#12100c);
+  border-color:rgba(214,180,94,.45);
+}
+
+.special-card:hover{
+  border-color:var(--gold-light);
+}
+
+.special-card .link-icon{
+  color:var(--gold-light);
+}
+
+/* ACCOUNT */
+
+.account-panel{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:25px;
+}
+
+.account-panel h2{
+  font-size:22px;
+  margin:0 0 8px;
+}
+
+.account-panel p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin:0;
+}
+
+.logout-button{
+  min-width:210px;
+  padding:16px 22px;
+  border:1px solid rgba(214,180,94,.5);
+  border-radius:6px;
+  background:transparent;
+  color:var(--gold-light);
+  font-family:inherit;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.1em;
+  cursor:pointer;
+  transition:background .25s,color .25s;
+}
+
+.logout-button:hover{
+  background:var(--gold);
+  color:#080808;
+}
+
+.logout-button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.message{
+  color:#ff8585;
+  font-size:12px;
+  margin-top:15px;
+}
+
+.hidden{display:none!important}
+
+/* FOOTER */
+
+.dashboard-footer{
+  border-top:1px solid rgba(214,180,94,.2);
+  padding:27px 0;
+}
+
+.footer-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.footer-copy{
+  color:var(--muted);
+  font-size:11px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px){
+  .links-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .dashboard-hero{
+    padding:75px 0 65px;
+  }
+}
+
+@media(max-width:600px){
+  .container{
+    width:min(100% - 36px,1180px);
+  }
+
+  .header-inner{
+    min-height:70px;
+  }
+
+  .header-label{
+    display:none;
+  }
+
+  .dashboard-hero{
+    padding:65px 0 55px;
+  }
+
+  .dashboard-content{
+    padding:45px 0 75px;
+  }
+
+  .panel{
+    padding:22px 18px;
+  }
+
+  .info-grid{
+    grid-template-columns:1fr;
+  }
+
+  .links-grid{
+    grid-template-columns:1fr;
+  }
+
+  .link-card{
+    min-height:115px;
+  }
+
+  .account-panel{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .logout-button{
+    width:100%;
+  }
+
+  .footer-inner{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    transition-duration:.01ms!important;
+  }
+}
+</style>
 </head>
+
 <body>
-  <main class="dashboard">
-    <header class="header">
-      <div class="brand">IPUGLIESI OFFICIAL</div>
-      <h1>Area <span class="gold">personale</span></h1>
-      <p>Benvenuto nel portale ufficiale del clan iPugliesi.</p>
-    </header>
+
+<header class="dashboard-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">iP</span>
+      <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
+    </a>
+    <span class="header-label">Area personale</span>
+  </div>
+</header>
+
+<main>
+
+<section class="dashboard-hero">
+  <div class="container hero-content">
+    <p class="eyebrow">MEMBER ACCESS / PORTALE UFFICIALE</p>
+    <h1>AREA <span>PERSONALE.</span></h1>
+    <p class="hero-description">
+      Benvenuto nel tuo spazio personale.
+      Da qui puoi consultare il portale iPugliesi
+      e accedere alle aree disponibili per il tuo account.
+    </p>
+  </div>
+</section>
+
+<section class="dashboard-content">
+  <div class="container">
 
     <section class="panel">
-      <h2>Ciao, <span class="gold" id="username">...</span></h2>
-      <p>Questa è la tua area personale.</p>
+      <p class="eyebrow">IL TUO PROFILO</p>
+      <h2 class="welcome-title">
+        Ciao, <span class="gold" id="username">...</span>
+      </h2>
+      <p class="welcome-description">
+        Queste sono le informazioni del tuo account.
+      </p>
 
-      <div class="info">
+      <div class="info-grid">
         <div class="info-item">
           <small>RUOLO</small>
           <strong id="role">...</strong>
         </div>
+
         <div class="info-item">
           <small>STATO ACCOUNT</small>
           <strong id="status">...</strong>
         </div>
+
         <div class="info-item">
           <small>ID ACCOUNT</small>
           <strong id="accountId">...</strong>
@@ -130,137 +498,237 @@
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Esplora il portale</h2>
-      <div class="links">
-        <a href="clan.html">Il Clan</a>
-        <a href="members.html">Membri</a>
-        <a href="games.html">Giochi</a>
-        <a href="news.html">Notizie</a>
-        <a href="events.html">Eventi</a>
-        <a href="recruitment.html">Candidature</a>
+    <section>
+      <div class="section-heading">
+        <p class="eyebrow">NAVIGAZIONE</p>
+        <h2>Esplora il portale.</h2>
+        <p>Accedi rapidamente alle sezioni ufficiali della community.</p>
+      </div>
+
+      <div class="links-grid">
+
+        <a href="clan.html" class="link-card">
+          <span class="link-icon">✦</span>
+          <div>
+            <strong>Il Clan</strong>
+            <small>Scopri la nostra identità e la nostra storia.</small>
+          </div>
+          <span class="link-arrow">↗</span>
+        </a>
+
+        <a href="members.html" class="link-card">
+          <span class="link-icon">♙</span>
+          <div>
+            <strong>Membri</strong>
+            <small>Scopri la squadra iPugliesi.</small>
+          </div>
+          <span class="link-arrow">↗</span>
+        </a>
+
+        <a href="games.html" class="link-card">
+          <span class="link-icon">⌘</span>
+          <div>
+            <strong>Giochi</strong>
+            <small>Le esperienze gaming della community.</small>
+          </div>
+          <span class="link-arrow">↗</span>
+        </a>
+
+        <a href="news.html" class="link-card">
+          <span class="link-icon">▤</span>
+          <div>
+            <strong>News</strong>
+            <small>Annunci e comunicazioni ufficiali.</small>
+          </div>
+          <span class="link-arrow">↗</span>
+        </a>
+
+        <a href="events.html" class="link-card">
+          <span class="link-icon">◷</span>
+          <div>
+            <strong>Eventi</strong>
+            <small>Scopri gli appuntamenti del clan.</small>
+          </div>
+          <span class="link-arrow">↗</span>
+        </a>
+
+        <a href="recruitment.html" class="link-card">
+          <span class="link-icon">＋</span>
+          <div>
+            <strong>Candidature</strong>
+            <small>Consulta o presenta la tua candidatura.</small>
+          </div>
+          <span class="link-arrow">↗</span>
+        </a>
 
         <a href="members-area.html" id="memberAreaLink"
-           class="member-link" hidden>
-          AREA RISERVATA MEMBRI
+           class="link-card special-card hidden">
+          <span class="link-icon">♛</span>
+          <div>
+            <strong>Area Riservata Membri</strong>
+            <small>Accedi allo spazio esclusivo del clan.</small>
+          </div>
+          <span class="link-arrow">↗</span>
         </a>
 
         <a href="staff.html" id="staffLink"
-           class="staff-link" hidden>
-          Pannello Staff
+           class="link-card special-card hidden">
+          <span class="link-icon">◆</span>
+          <div>
+            <strong>Pannello Staff</strong>
+            <small>Gestione delle candidature e strumenti staff.</small>
+          </div>
+          <span class="link-arrow">↗</span>
         </a>
 
-        <a href="admin.html" id="adminLink" hidden>
-          Pannello SuperAdmin
+        <a href="admin.html" id="adminLink"
+           class="link-card special-card hidden">
+          <span class="link-icon">⚙</span>
+          <div>
+            <strong>Pannello SuperAdmin</strong>
+            <small>Gestione amministrativa del portale.</small>
+          </div>
+          <span class="link-arrow">↗</span>
         </a>
+
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Account</h2>
-      <p>Gestisci l'accesso al tuo account del portale.</p>
-      <button id="logoutButton" type="button">ESCI DALL'ACCOUNT</button>
-      <p class="message" id="message"></p>
+    <section class="panel account-panel" style="margin-top:40px">
+      <div>
+        <p class="eyebrow">SICUREZZA ACCOUNT</p>
+        <h2>Gestione accesso.</h2>
+        <p>Puoi uscire dal tuo account in qualsiasi momento.</p>
+      </div>
+
+      <button class="logout-button" id="logoutButton" type="button">
+        ESCI DALL'ACCOUNT ↗
+      </button>
     </section>
-  </main>
 
-  <script>
-    const MEMBER_ROLES = [
-      "Founder",
-      "Co-Founder",
-      "Admin",
-      "Moderatore",
-      "Responsabile Operativo",
-      "Caposquadra",
-      "Veterano",
-      "Elite",
-      "Membro",
-      "Recluta"
-    ];
+    <p class="message" id="message" role="status"></p>
 
-    async function loadAccount() {
-      const message = document.getElementById("message");
+  </div>
+</section>
 
-      try {
-        const response = await fetch("/api/me", {
-          credentials: "same-origin",
-          cache: "no-store"
-        });
+</main>
 
-        const data = await response.json();
+<footer class="dashboard-footer">
+  <div class="container footer-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">iP</span>
+      <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
+    </a>
+    <span class="footer-copy">
+      © <span data-year></span> iPugliesi. Tutti i diritti riservati.
+    </span>
+  </div>
+</footer>
 
-        if (!response.ok || !data.ok || !data.authenticated) {
-          window.location.href = "/login.html";
-          return;
-        }
+<script>
+const MEMBER_ROLES = [
+  "Founder",
+  "Co-Founder",
+  "Admin",
+  "Moderatore",
+  "Responsabile Operativo",
+  "Caposquadra",
+  "Veterano",
+  "Elite",
+  "Membro",
+  "Recluta"
+];
 
-        const account = data.account;
+async function loadAccount() {
+  const message = document.getElementById("message");
 
-        document.getElementById("username").textContent = account.username;
-        document.getElementById("role").textContent = account.role;
-        document.getElementById("status").textContent =
-          account.status === "active" ? "Attivo" : account.status;
-        document.getElementById("accountId").textContent = account.id;
-
-        if (account.status !== "active") {
-          return;
-        }
-
-        // Area riservata: solo membri accettati e SuperAdmin.
-        if (
-          account.role === "SuperAdmin" ||
-          MEMBER_ROLES.includes(account.role)
-        ) {
-          document.getElementById("memberAreaLink").hidden = false;
-        }
-
-        if (account.role === "SuperAdmin") {
-          document.getElementById("adminLink").hidden = false;
-        }
-
-        // Il collegamento Staff viene mostrato solo se autorizzato dal server.
-        try {
-          const staffResponse = await fetch("/api/staff/applications", {
-            credentials: "same-origin",
-            cache: "no-store"
-          });
-
-          if (staffResponse.ok) {
-            document.getElementById("staffLink").hidden = false;
-          }
-        } catch (staffError) {
-          // Il collegamento resta nascosto se il controllo fallisce.
-        }
-
-      } catch (error) {
-        message.textContent =
-          "Errore durante il caricamento dell'account.";
-      }
-    }
-
-    document.getElementById("logoutButton").addEventListener("click", async () => {
-      const button = document.getElementById("logoutButton");
-      const message = document.getElementById("message");
-
-      button.disabled = true;
-
-      try {
-        const response = await fetch("/api/logout", {
-          method: "POST",
-          credentials: "same-origin"
-        });
-
-        if (!response.ok) throw new Error("Logout non riuscito");
-
-        window.location.href = "/login.html";
-      } catch (error) {
-        message.textContent =
-          "Non è stato possibile uscire. Riprova.";
-        button.disabled = false;
-      }
+  try {
+    const response = await fetch("/api/me", {
+      credentials: "same-origin",
+      cache: "no-store"
     });
 
-    loadAccount();
-  </script>
+    const data = await response.json();
+
+    if (!response.ok || !data.ok || !data.authenticated) {
+      window.location.href = "/login.html";
+      return;
+    }
+
+    const account = data.account;
+
+    document.getElementById("username").textContent = account.username;
+    document.getElementById("role").textContent = account.role;
+    document.getElementById("status").textContent =
+      account.status === "active" ? "Attivo" : account.status;
+    document.getElementById("accountId").textContent = account.id;
+
+    if (account.status !== "active") {
+      return;
+    }
+
+    // Area riservata: membri accettati e SuperAdmin.
+    if (
+      account.role === "SuperAdmin" ||
+      MEMBER_ROLES.includes(account.role)
+    ) {
+      document.getElementById("memberAreaLink").classList.remove("hidden");
+    }
+
+    // SuperAdmin.
+    if (account.role === "SuperAdmin") {
+      document.getElementById("adminLink").classList.remove("hidden");
+    }
+
+    // Staff: il server autorizza l'accesso all'endpoint.
+    try {
+      const staffResponse = await fetch("/api/staff/applications", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      if (staffResponse.ok) {
+        document.getElementById("staffLink").classList.remove("hidden");
+      }
+    } catch (staffError) {
+      // Il collegamento resta nascosto se il controllo fallisce.
+    }
+
+  } catch (error) {
+    message.textContent =
+      "Errore durante il caricamento dell'account. Ricarica la pagina.";
+  }
+}
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const button = document.getElementById("logoutButton");
+  const message = document.getElementById("message");
+
+  button.disabled = true;
+  button.textContent = "DISCONNESSIONE...";
+
+  try {
+    const response = await fetch("/api/logout", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+
+    if (!response.ok) throw new Error("Logout non riuscito");
+
+    window.location.href = "/login.html";
+  } catch (error) {
+    message.textContent = "Non è stato possibile uscire. Riprova.";
+    button.disabled = false;
+    button.textContent = "ESCI DALL'ACCOUNT ↗";
+  }
+});
+
+document.querySelectorAll("[data-year]").forEach(element=>{
+  element.textContent=new Date().getFullYear();
+});
+
+loadAccount();
+</script>
+
 </body>
 </html>
