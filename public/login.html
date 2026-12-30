@@ -1,155 +1,164 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Accedi | iPugliesi</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: #080808;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
-    .login {
-      width: 100%;
-      max-width: 420px;
-      padding: 38px 28px;
-      background: #111;
-      border: 1px solid #92712e;
-      border-radius: 16px;
-      box-shadow: 0 0 35px #c49a3a18;
-      text-align: center;
-    }
-    .logo {
-      color: #d6ad55;
-      font-size: 34px;
-      font-weight: 900;
-      letter-spacing: 5px;
-      margin-bottom: 10px;
-    }
-    h1 { font-size: 23px; margin: 12px 0; }
-    p { color: #999; font-size: 14px; margin-bottom: 28px; }
-    input {
-      width: 100%;
-      padding: 15px;
-      margin: 9px 0;
-      border: 1px solid #39332a;
-      border-radius: 8px;
-      background: #080808;
-      color: white;
-      font-size: 16px;
-      outline: none;
-    }
-    input:focus { border-color: #c49a3a; }
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 18px;
-      border: 0;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #e0bd69, #98712b);
-      color: #080808;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .6; }
-    #message {
-      min-height: 22px;
-      margin-top: 18px;
-      color: #ff7777;
-      font-size: 14px;
-    }
-    a {
-      display: inline-block;
-      margin-top: 20px;
-      color: #c49a3a;
-      text-decoration: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>Accedi | iPugliesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:24px;
+ background:
+ radial-gradient(ellipse at 50% 0%,#b58a3420,transparent 45%),
+ radial-gradient(ellipse at 100% 100%,#b8bec008,transparent 40%),
+ #050505;
+ color:#fff;font-family:Manrope,Arial,sans-serif;
+}
+.login{
+ width:100%;max-width:460px;padding:48px 38px;
+ background:linear-gradient(145deg,#151515,#0b0b0b);
+ border:1px solid #d6b45e45;border-radius:22px;
+ box-shadow:0 25px 90px #000b,0 0 45px #d6b45e0b;
+ text-align:center;
+}
+.logo{
+ font-size:35px;font-weight:800;letter-spacing:5px;
+ background:linear-gradient(110deg,#f0d58b,#c5cad2,#d6b45e);
+ -webkit-background-clip:text;background-clip:text;
+ color:transparent;margin-bottom:8px;
+}
+.tagline{
+ color:#d6b45e;text-transform:uppercase;
+ letter-spacing:3px;font-size:10px;font-weight:800;
+}
+.line{
+ width:55px;height:2px;margin:25px auto;
+ background:linear-gradient(90deg,transparent,#d6b45e,transparent);
+}
+h1{font-size:27px;margin:0 0 10px;font-weight:800}
+.description{color:#999;font-size:13px;line-height:1.7;margin:0 0 30px}
+form{text-align:left}
+label{
+ display:block;color:#c5cad2;font-size:11px;
+ font-weight:800;letter-spacing:1px;margin:16px 0 8px;
+}
+input{
+ width:100%;padding:16px;
+ border:1px solid #333;border-radius:11px;
+ background:#080808;color:#fff;font-size:14px;
+ font-family:inherit;outline:none;transition:.2s;
+}
+input:focus{border-color:#d6b45e;box-shadow:0 0 0 3px #d6b45e15}
+button{
+ width:100%;padding:16px;margin-top:25px;
+ border:0;border-radius:11px;
+ background:linear-gradient(110deg,#f0d58b,#c49b43,#d6b45e);
+ color:#090909;font-family:inherit;font-size:12px;
+ font-weight:900;letter-spacing:2px;cursor:pointer;
+ transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+button:disabled{opacity:.6;cursor:wait;transform:none}
+#message{
+ min-height:22px;margin-top:17px;
+ color:#ff8585;font-size:12px;line-height:1.6;
+}
+.links{margin-top:22px;display:grid;gap:15px}
+a{color:#d6b45e;text-decoration:none;font-size:12px;font-weight:700}
+a:hover{color:#f0d58b}
+.back{color:#999}
+.footer{
+ margin-top:35px;padding-top:20px;
+ border-top:1px solid #ffffff12;
+ color:#666;font-size:10px;letter-spacing:1px;
+}
+@media(max-width:480px){
+ .login{padding:38px 23px}
+ .logo{font-size:29px}
+ h1{font-size:24px}
+}
+</style>
 </head>
+
 <body>
-  <main class="login">
-    <div class="logo">iPUGLIESI</div>
-    <h1>Area personale</h1>
-    <p>Accedi al portale ufficiale del clan iPugliesi.</p>
+<main class="login">
+ <div class="logo">iPUGLIESI</div>
+ <div class="tagline">Official Clan Portal</div>
+ <div class="line"></div>
 
-    <form id="loginForm">
-      <input
-        id="username"
-        type="text"
-        placeholder="Username o email"
-        autocomplete="username"
-        required
-      >
+ <h1>Area personale</h1>
+ <p class="description">
+  Bentornato nel portale ufficiale iPugliesi.<br>
+  Accedi al tuo account per continuare.
+ </p>
 
-      <input
-        id="password"
-        type="password"
-        placeholder="Password"
-        autocomplete="current-password"
-        required
-      >
+ <form id="loginForm">
+  <label for="username">USERNAME O EMAIL</label>
+  <input id="username" type="text"
+   placeholder="Inserisci username o email"
+   autocomplete="username" required>
 
-      <button id="submitButton" type="submit">ACCEDI</button>
-    </form>
+  <label for="password">PASSWORD</label>
+  <input id="password" type="password"
+   placeholder="Inserisci la password"
+   autocomplete="current-password" required>
 
-    <div id="message" role="status"></div>
+  <button id="submitButton" type="submit">ACCEDI AL PORTALE</button>
+ </form>
 
-    <a href="/register.html">Non hai un account? Registrati</a>
-    <br>
-    <a href="/">← Torna al sito</a>
-  </main>
+ <div id="message" role="status" aria-live="polite"></div>
 
-  <script>
-    const form = document.getElementById("loginForm");
-    const message = document.getElementById("message");
-    const button = document.getElementById("submitButton");
+ <div class="links">
+  <a href="/register.html">Non hai un account? Registrati</a>
+  <a class="back" href="/">← Torna al sito ufficiale</a>
+ </div>
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
+ <div class="footer">iPUGLIESI · OFFICIAL CLAN</div>
+</main>
 
-      message.textContent = "";
-      button.disabled = true;
-      button.textContent = "ACCESSO IN CORSO...";
+<script>
+const form=document.getElementById("loginForm");
+const message=document.getElementById("message");
+const button=document.getElementById("submitButton");
 
-      try {
-        const response = await fetch("/api/login", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            username: document.getElementById("username").value.trim(),
-            password: document.getElementById("password").value
-          })
-        });
+form.addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ message.textContent="";
+ button.disabled=true;
+ button.textContent="ACCESSO IN CORSO...";
 
-        const data = await response.json();
+ try{
+  const response=await fetch("/api/login",{
+   method:"POST",
+   credentials:"same-origin",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    username:document.getElementById("username").value.trim(),
+    password:document.getElementById("password").value
+   })
+  });
 
-        if (!response.ok || !data.ok) {
-          throw new Error(data.error || "Credenziali non valide.");
-        }
+  const data=await response.json();
 
-        window.location.href = "/dashboard.html";
+  if(!response.ok||!data.ok){
+   throw new Error(data.error||"Credenziali non valide.");
+  }
 
-      } catch (error) {
-        message.textContent =
-          error.message || "Errore durante l'accesso.";
-      } finally {
-        button.disabled = false;
-        button.textContent = "ACCEDI";
-      }
-    });
-  </script>
+  window.location.href="/dashboard.html";
+
+ }catch(error){
+  message.textContent=error.message||"Errore durante l'accesso.";
+ }finally{
+  button.disabled=false;
+  button.textContent="ACCEDI AL PORTALE";
+ }
+});
+</script>
 </body>
 </html>
