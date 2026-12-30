@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>Area Riservata | iPugliesi</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .private-page {
+      min-height: 100vh;
+      background: #090909;
+      color: #eee;
+    }
+    .private-hero {
+      max-width: 1100px;
+      margin: auto;
+      padding: 75px 22px 35px;
+      text-align: center;
+    }
+    .private-label {
+      color: #c9a34a;
+      letter-spacing: 4px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .private-hero h1 {
+      color: #d6b45e;
+      font-size: clamp(32px, 6vw, 58px);
+      margin: 18px 0;
+    }
+    .private-hero p {
+      color: #aaa;
+      line-height: 1.7;
+    }
+    .private-content {
+      max-width: 1100px;
+      margin: auto;
+      padding: 15px 22px 70px;
+    }
+    .private-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+    .private-card {
+      background: #141414;
+      border: 1px solid #80652e;
+      border-radius: 12px;
+      padding: 25px;
+      min-height: 150px;
+    }
+    .private-card h2 {
+      color: #d6b45e;
+      font-size: 19px;
+      margin-top: 0;
+    }
+    .private-card p {
+      color: #aaa;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .private-status {
+      margin: 25px 0;
+      padding: 18px;
+      background: #111;
+      border-left: 3px solid #c9a34a;
+      color: #ddd;
+      border-radius: 5px;
+    }
+    .private-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+    .private-button {
+      border: 1px solid #c9a34a;
+      background: #c9a34a;
+      color: #090909;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .private-button.secondary {
+      background: transparent;
+      color: #d6b45e;
+    }
+    .private-footer {
+      text-align: center;
+      padding: 25px;
+      border-top: 1px solid #292319;
+      color: #777;
+      font-size: 13px;
+    }
+    #privateError {
+      color: #ff7777;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+<div class="private-page">
+
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo">iPugliesi</a>
+      <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="clan.html">Il Clan</a>
+        <a href="members.html">Membri</a>
+        <a href="events.html">Eventi</a>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="private-hero">
+    <div class="private-label">Accesso riservato ai membri</div>
+    <h1>AREA RISERVATA</h1>
+    <p>
+      Benvenuto nella zona privata di iPugliesi.<br>
+      Qui troverai gli strumenti e le informazioni dedicate al clan.
+    </p>
+  </section>
+
+  <main class="private-content">
+    <div class="private-status" id="memberWelcome">
+      Verifica dell'account in corso...
+    </div>
+
+    <div class="private-grid">
+      <article class="private-card">
+        <h2>⚔️ Vita del Clan</h2>
+        <p>Informazioni e comunicazioni dedicate ai membri.</p>
+      </article>
+
+      <article class="private-card">
+        <h2>📅 Eventi Interni</h2>
+        <p>Spazio dedicato alle attività e agli appuntamenti del clan.</p>
+      </article>
+
+      <article class="private-card">
+        <h2>🎮 Giochi</h2>
+        <p>Informazioni sulle attività di gioco e sulle squadre.</p>
+      </article>
+
+      <article class="private-card">
+        <h2>📢 Comunicazioni</h2>
+        <p>Comunicazioni e aggiornamenti riservati ai membri.</p>
+      </article>
+    </div>
+
+    <div class="private-actions">
+      <a href="dashboard.html" class="private-button secondary">Dashboard personale</a>
+      <button class="private-button" id="logoutButton">Esci dall'account</button>
+    </div>
+
+    <p id="privateError"></p>
+  </main>
+
+  <footer class="private-footer">
+    © 2026 iPugliesi — Area riservata
+  </footer>
+
+</div>
+
+<script>
+(async function () {
+  const welcome = document.getElementById("memberWelcome");
+  const error = document.getElementById("privateError");
+
+  try {
+    const response = await fetch("/api/me", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      window.location.replace("/login.html");
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!data.ok || !data.account) {
+      window.location.replace("/login.html");
+      return;
+    }
+
+    const allowedRoles = [
+      "SuperAdmin", "Founder", "Co-Founder", "Admin",
+      "Moderatore", "Responsabile Operativo", "Caposquadra",
+      "Veterano", "Elite", "Membro", "Recluta"
+    ];
+
+    if (!allowedRoles.includes(data.account.role)) {
+      window.location.replace("/recruitment.html");
+      return;
+    }
+
+    welcome.textContent =
+      "Benvenuto, " + data.account.username +
+      " — Ruolo: " + data.account.role;
+  } catch (e) {
+    welcome.textContent = "Impossibile verificare l'account.";
+    error.textContent = "Ricarica la pagina e riprova.";
+  }
+})();
+
+document.getElementById("logoutButton").addEventListener("click", async function () {
+  try {
+    await fetch("/api/logout", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+  } finally {
+    window.location.replace("/login.html");
+  }
+});
+</script>
+</body>
+</html>
