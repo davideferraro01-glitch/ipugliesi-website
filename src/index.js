@@ -18,6 +18,12 @@ const PERMISSIONS = [
   "staff.manage"
 ];
 
+const MEMBER_ROLES = [
+  "Founder", "Co-Founder", "Admin", "Moderatore",
+  "Responsabile Operativo", "Caposquadra", "Veterano",
+  "Elite", "Membro", "Recluta"
+];
+
 function json(data, status = 200, headers = {}) {
   return Response.json(data, {
     status,
@@ -174,6 +180,7 @@ async function hasPermission(account, permission, env) {
 
 async function requirePermission(request, env, permission) {
   const account = await requireAccount(request, env);
+
   if (!account) {
     return { error: json({ ok: false, error: "Accesso richiesto." }, 401) };
   }
@@ -439,6 +446,10 @@ async function collectionRequest(request, env, account, name, id) {
   }
 
   if (method === "DELETE" && id) {
+    if (!validOrigin(request)) {
+      return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+    }
+
     const result = await env.DB.prepare(
       `DELETE FROM ${config.table} WHERE id = ?`
     ).bind(id).run();
@@ -598,20 +609,7 @@ export default {
           return Response.redirect(new URL("/login.html", url), 302);
         }
 
-        const allowedRoles = [
-          "Founder",
-          "Co-Founder",
-          "Admin",
-          "Moderatore",
-          "Responsabile Operativo",
-          "Caposquadra",
-          "Veterano",
-          "Elite",
-          "Membro",
-          "Recluta"
-        ];
-
-        if (!isSuperAdmin(account) && !allowedRoles.includes(account.role)) {
+        if (!isSuperAdmin(account) && !MEMBER_ROLES.includes(account.role)) {
           return Response.redirect(new URL("/recruitment.html", url), 302);
         }
       }
@@ -624,7 +622,6 @@ export default {
           return Response.redirect(new URL("/login.html", url), 302);
         }
 
-        // Gli Aspiranti non possono accedere all'area riservata.
         if (account.role === "Aspirante" && !isSuperAdmin(account)) {
           return Response.redirect(new URL("/recruitment.html", url), 302);
         }
@@ -662,7 +659,7 @@ export default {
         return createApplication(account, body, env);
       }
 
-      // CANDIDATURE PERSONALI: INCLUDE IL MOTIVO DEL RIFIUTO
+      // CANDIDATURE PERSONALI
       if (path === "/api/my-applications" && method === "GET") {
         const account = await requireAccount(request, env);
         if (!account) return json({ ok: false, error: "Accesso richiesto." }, 401);
@@ -718,6 +715,104 @@ export default {
           env,
           body.rejectionReason ?? body.rejection_reason ?? ""
         );
+      }
+
+      // VITA DEL CLAN: LETTURA COMUNICAZIONI
+      if (path === "/api/member-announcements" && method === "GET") {
+        const account = await requireAccount(request, env);
+
+        if (!account) {
+          return json({ ok: false, error: "Accesso richiesto." }, 401);
+        }
+
+        if (!isSuperAdmin(account) && !MEMBER_ROLES.includes(account.role)) {
+          return json({ ok: false, error: "Accesso riservato ai membri." }, 403);
+        }
+
+        const result = await env.DB.prepare(`
+          SELECT
+            m.id,
+            m.title,
+            m.content,
+            m.created_at,
+            a.username AS author
+          FROM member_announcements m
+          LEFT JOIN accounts a ON a.id = m.created_by
+          ORDER BY m.id DESC
+        `).all();
+
+        return json({
+          ok: true,
+          announcements: result.results || []
+        });
+      }
+
+      // VITA DEL CLAN: PUBBLICAZIONE COMUNICAZIONE
+      if (path === "/api/member-announcements" && method === "POST") {
+        if (!validOrigin(request)) {
+          return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        }
+
+        const access = await requirePermission(request, env, "news.manage");
+        if (access.error) return access.error;
+
+        const body = await readBody(request);
+        if (!body) {
+          return json({ ok: false, error: "Dati non validi." }, 400);
+        }
+
+        const title = cleanText(body.title, 160, true);
+        const content = cleanText(body.content, 10000, true);
+
+        if (!title || !content) {
+          return json({
+            ok: false,
+            error: "Inserisci titolo e contenuto."
+          }, 400);
+        }
+
+        const result = await env.DB.prepare(`
+          INSERT INTO member_announcements (title, content, created_by)
+          VALUES (?, ?, ?)
+        `).bind(title, content, access.account.id).run();
+
+        return json({
+          ok: true,
+          message: "Comunicazione pubblicata.",
+          id: result.meta.last_row_id
+        }, 201);
+      }
+
+      // VITA DEL CLAN: ELIMINAZIONE COMUNICAZIONE
+      const announcementMatch = path.match(
+        /^\/api\/member-announcements\/(\d+)$/
+      );
+
+      if (announcementMatch && method === "DELETE") {
+        if (!validOrigin(request)) {
+          return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+        }
+
+        const access = await requirePermission(request, env, "news.manage");
+        if (access.error) return access.error;
+
+        const id = Number(announcementMatch[1]);
+
+        const result = await env.DB.prepare(`
+          DELETE FROM member_announcements WHERE id = ?
+        `).bind(id).run();
+
+        if (!result.meta.changes) {
+          return json({
+            ok: false,
+            error: "Comunicazione non trovata."
+          }, 404);
+        }
+
+        return json({
+          ok: true,
+          message: "Comunicazione eliminata."
+        });
       }
 
       // PERMESSI SUPERADMIN
@@ -833,6 +928,7 @@ export default {
       if (collectionMatch) {
         const name = collectionMatch[1];
         const id = collectionMatch[2] ? Number(collectionMatch[2]) : null;
+
         const account = method === "GET"
           ? await getAccount(request, env)
           : await requireAccount(request, env);
