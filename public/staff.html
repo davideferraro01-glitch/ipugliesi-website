@@ -2,308 +2,204 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pannello Staff | iPugliesi</title>
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #090909;
-      color: #eee;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      padding: 22px 6%;
-      background: #111;
-      border-bottom: 1px solid #b89445;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .logo {
-      color: #d6b45e;
-      font-size: 23px;
-      font-weight: bold;
-      letter-spacing: 2px;
-    }
-
-    a { color: #d6b45e; text-decoration: none; }
-
-    main {
-      width: 92%;
-      max-width: 1100px;
-      margin: 35px auto;
-    }
-
-    h1 { color: #d6b45e; margin-bottom: 8px; }
-
-    .subtitle { color: #999; margin-bottom: 28px; }
-
-    .panel {
-      background: #121212;
-      border: 1px solid #292929;
-      border-radius: 12px;
-      padding: 22px;
-      margin-bottom: 22px;
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    button {
-      background: #d6b45e;
-      color: #111;
-      border: 0;
-      padding: 11px 16px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover { background: #f0d17e; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
-    .reject {
-      background: #772e2e;
-      color: white;
-    }
-
-    .reject:hover { background: #963b3b; }
-
-    .pending {
-      background: #444;
-      color: white;
-    }
-
-    .application {
-      border: 1px solid #333;
-      border-radius: 9px;
-      padding: 18px;
-      margin-top: 15px;
-      background: #0c0c0c;
-    }
-
-    .application h3 {
-      color: #d6b45e;
-      margin-top: 0;
-    }
-
-    .details {
-      color: #bbb;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 20px;
-      background: #333;
-      font-size: 12px;
-      margin-bottom: 12px;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 16px;
-    }
-
-    #message {
-      color: #d6b45e;
-      margin-top: 15px;
-      line-height: 1.5;
-    }
-
-    .empty {
-      color: #999;
-      padding: 20px 0;
-    }
-
-    @media (max-width: 600px) {
-      header { padding: 18px 5%; }
-      main { width: 92%; margin-top: 25px; }
-      .panel { padding: 16px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pannello Staff | iPugliesi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+header{padding:24px 16px;text-align:center;border-bottom:1px solid #a98535}
+h1{color:#d8b45b;margin:0;font-size:28px}
+header p{color:#aaa}
+main{max-width:1000px;margin:25px auto;padding:0 15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+a,.btn{display:inline-block;text-decoration:none;background:#bd9849;color:#090909;padding:11px 16px;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.card{background:#151515;border:1px solid #393126;border-radius:12px;padding:20px;margin-bottom:18px}
+.card h2{color:#d8b45b;margin-top:0}
+.meta{color:#aaa;font-size:13px;margin:8px 0}
+.content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:15px 0}
+.status{display:inline-block;padding:6px 10px;border-radius:5px;background:#333;font-size:13px;margin-bottom:12px}
+.pending{color:#f0c86c}
+.approved{color:#79d99a}
+.rejected{color:#ff8585}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.actions button{padding:10px 13px;border:0;border-radius:5px;font-weight:bold;cursor:pointer}
+.approve{background:#247c49;color:white}
+.reject{background:#a83232;color:white}
+.wait{background:#555;color:white}
+.reason{background:#211d15;border-left:3px solid #bd9849;padding:12px;margin-top:12px;white-space:pre-wrap}
+textarea{width:100%;min-height:100px;background:#090909;color:white;border:1px solid #6c5730;border-radius:6px;padding:12px;margin-top:10px;font:inherit}
+#message{padding:12px;margin-bottom:15px;border-radius:6px;display:none}
+.error{background:#491d1d;color:#ffb5b5}
+.success{background:#173c26;color:#a8efbd}
+.empty{text-align:center;color:#aaa;padding:35px}
+small{color:#aaa}
+</style>
 </head>
 <body>
-
 <header>
-  <div class="logo">iPUGLIESI</div>
-  <a href="/dashboard.html">← Torna alla dashboard</a>
+<h1>iPugliesi | Pannello Staff</h1>
+<p>Gestione candidature del clan</p>
 </header>
 
 <main>
-  <h1>Pannello Staff</h1>
-  <p class="subtitle">Gestione delle attività e delle candidature del clan.</p>
+<div class="top">
+<a href="/dashboard.html">← Torna alla dashboard</a>
+<button class="btn" onclick="loadApplications()">AGGIORNA</button>
+</div>
 
-  <section class="panel">
-    <div class="top">
-      <div>
-        <h2 style="margin:0">Candidature</h2>
-        <p style="color:#999;margin-bottom:0">Gestisci le richieste di ingresso nel clan.</p>
-      </div>
-      <button id="refreshButton" onclick="loadApplications()">Aggiorna</button>
-    </div>
-
-    <div id="message">Caricamento pannello...</div>
-    <div id="applications"></div>
-  </section>
+<div id="message"></div>
+<div id="applications">
+<div class="empty">Caricamento candidature...</div>
+</div>
 </main>
 
 <script>
-  const message = document.getElementById("message");
-  const container = document.getElementById("applications");
+const container = document.getElementById("applications");
+const messageBox = document.getElementById("message");
 
-  async function api(url, options = {}) {
-    const response = await fetch(url, {
-      credentials: "same-origin",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(options.headers || {})
-      }
+function showMessage(text,type="success"){
+  messageBox.textContent=text;
+  messageBox.className=type;
+  messageBox.style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function statusClass(status){
+  if(status==="Approvata")return "approved";
+  if(status==="Rifiutata")return "rejected";
+  return "pending";
+}
+
+async function loadApplications(){
+  container.innerHTML='<div class="empty">Caricamento candidature...</div>';
+
+  try{
+    const response=await fetch("/api/staff/applications",{
+      credentials:"same-origin",
+      cache:"no-store"
     });
 
-    const data = await response.json().catch(() => ({}));
+    const data=await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.error || data.message || "Errore nella richiesta.");
+    if(!response.ok){
+      throw new Error(data.error||"Non hai i permessi per visualizzare le candidature.");
     }
 
-    return data;
-  }
+    const applications=data.applications||[];
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
-  }
-
-  function getApplications(data) {
-    if (Array.isArray(data)) return data;
-    if (Array.isArray(data.applications)) return data.applications;
-    if (Array.isArray(data.items)) return data.items;
-    return [];
-  }
-
-  async function checkAccess() {
-    try {
-      const data = await api("/api/me");
-      const account = data.account || data;
-
-      if (!account || !account.id) {
-        window.location.href = "/login.html";
-        return false;
-      }
-
-      if (account.status !== "active") {
-        message.textContent = "Il tuo account non è attivo.";
-        return false;
-      }
-
-      return true;
-    } catch (error) {
-      window.location.href = "/login.html";
-      return false;
+    if(!applications.length){
+      container.innerHTML='<div class="empty">Non ci sono candidature.</div>';
+      return;
     }
-  }
 
-  async function loadApplications() {
-    message.textContent = "Caricamento candidature...";
-    container.innerHTML = "";
+    container.innerHTML=applications.map(app=>`
+      <article class="card">
+        <h2>${escapeHTML(app.nickname)}</h2>
+        <div class="status ${statusClass(app.status)}">
+          ${escapeHTML(app.status)}
+        </div>
 
-    try {
-      const data = await api("/api/staff/applications");
-      const applications = getApplications(data);
+        <div class="meta">
+          Candidatura #${escapeHTML(app.id)}
+          · Account ID: ${escapeHTML(app.account_id||"Non disponibile")}
+          · ${escapeHTML(app.created_at||"")}
+        </div>
 
-      message.textContent = applications.length
-        ? "Candidature trovate: " + applications.length
-        : "Nessuna candidatura presente.";
+        <p><strong>Discord:</strong> ${escapeHTML(app.discord||"Non indicato")}</p>
+        <p><strong>Giochi:</strong> ${escapeHTML(app.games||"Non indicati")}</p>
 
-      if (!applications.length) return;
+        <div class="content">${escapeHTML(app.message||"Nessuna presentazione.")}</div>
 
-      applications.forEach(application => {
-        const card = document.createElement("div");
-        card.className = "application";
-
-        const id = Number(application.id);
-        const status = application.status || "In attesa";
-
-        card.innerHTML = `
-          <span class="status">${escapeHTML(status)}</span>
-          <h3>${escapeHTML(application.nickname || "Utente")}</h3>
-          <div class="details">
-            <strong>Discord:</strong> ${escapeHTML(application.discord || "Non indicato")}<br>
-            <strong>Giochi:</strong> ${escapeHTML(application.games || "Non indicati")}<br>
-            <strong>Presentazione:</strong><br>
-            ${escapeHTML(application.message || "Nessun messaggio")}<br>
-            <strong>Data:</strong> ${escapeHTML(application.created_at || "Non disponibile")}
+        ${app.rejection_reason ? `
+          <div class="reason">
+            <strong>Motivo del rifiuto precedente:</strong>
+            <div>${escapeHTML(app.rejection_reason)}</div>
           </div>
-          <div class="actions">
-            <button onclick="updateApplication(${id}, 'Approvata')">Approva</button>
-            <button class="reject" onclick="updateApplication(${id}, 'Rifiutata')">Rifiuta</button>
-            <button class="pending" onclick="updateApplication(${id}, 'In attesa')">In attesa</button>
-          </div>
-        `;
+        ` : ""}
 
-        container.appendChild(card);
-      });
+        <div class="actions">
+          <button class="approve" onclick="changeStatus(${Number(app.id)} ,'Approvata')">
+            APPROVA
+          </button>
+          <button class="reject" onclick="rejectApplication(${Number(app.id)})">
+            RIFIUTA
+          </button>
+          <button class="wait" onclick="changeStatus(${Number(app.id)},'In attesa')">
+            IN ATTESA
+          </button>
+        </div>
+      </article>
+    `).join("");
 
-    } catch (error) {
-      message.textContent = error.message;
+  }catch(error){
+    container.innerHTML=`<div class="empty">${escapeHTML(error.message)}</div>`;
+  }
+}
+
+async function changeStatus(id,status,rejectionReason=""){
+  const confirmation=status==="Approvata"
+    ? "Confermi l'approvazione della candidatura?"
+    : status==="In attesa"
+      ? "Vuoi riportare la candidatura in attesa?"
+      : "";
+
+  if(confirmation&&!confirm(confirmation))return;
+
+  await sendUpdate(id,status,rejectionReason);
+}
+
+async function rejectApplication(id){
+  const reason=prompt("Inserisci il motivo del rifiuto della candidatura:");
+
+  if(reason===null)return;
+
+  if(!reason.trim()){
+    alert("Devi inserire un motivo per rifiutare la candidatura.");
+    return;
+  }
+
+  await sendUpdate(id,"Rifiutata",reason.trim());
+}
+
+async function sendUpdate(id,status,rejectionReason){
+  try{
+    const response=await fetch(`/api/staff/applications/${id}`,{
+      method:"PATCH",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        status,
+        rejectionReason
+      })
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||"Impossibile aggiornare la candidatura.");
     }
+
+    showMessage(data.message||"Candidatura aggiornata.");
+    await loadApplications();
+
+  }catch(error){
+    showMessage(error.message,"error");
   }
+}
 
-  async function updateApplication(id, status) {
-    if (!Number.isInteger(id) || id <= 0) return;
-
-    const confirmed = confirm(
-      "Vuoi impostare questa candidatura come: " + status + "?"
-    );
-
-    if (!confirmed) return;
-
-    message.textContent = "Aggiornamento candidatura...";
-
-    try {
-      await api("/api/staff/applications/" + id, {
-        method: "PATCH",
-        body: JSON.stringify({ status })
-      });
-
-      message.textContent = "Candidatura aggiornata correttamente.";
-      await loadApplications();
-
-    } catch (error) {
-      message.textContent = error.message;
-    }
-  }
-
-  async function start() {
-    const allowed = await checkAccess();
-    if (allowed) await loadApplications();
-  }
-
-  start();
+loadApplications();
 </script>
-
 </body>
 </html>
