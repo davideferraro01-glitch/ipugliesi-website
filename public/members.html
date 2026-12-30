@@ -23,7 +23,7 @@
       --gold-light: #F0D58B;
       --silver: #C5CAD2;
       --white: #FFFFFF;
-      --muted: #B8B8BE;
+      --muted: #A9A9B0;
     }
 
     * { box-sizing: border-box; }
@@ -50,6 +50,8 @@
       width: min(1180px, calc(100% - 48px));
       margin: 0 auto;
     }
+
+    /* HERO */
 
     .roster-hero {
       min-height: 650px;
@@ -143,6 +145,8 @@
       background: linear-gradient(90deg, var(--gold), white);
     }
 
+    /* ROSTER */
+
     .roster-section {
       padding-top: 110px;
       padding-bottom: 120px;
@@ -173,86 +177,212 @@
 
     #roster-content { width: 100%; }
 
-    .roster-grid,
-    .members-grid,
-    .member-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* CONTATORE */
+
+    .roster-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 20px;
+      margin-bottom: 24px;
+      padding: 18px 22px;
+      border: 1px solid rgba(214,180,94,.2);
+      border-radius: 14px;
+      background: linear-gradient(120deg, rgba(214,180,94,.08), rgba(255,255,255,.025));
     }
 
+    .roster-topline-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .roster-count {
+      color: var(--gold-light);
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .roster-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #BFC9C0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .roster-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #75C98A;
+      box-shadow: 0 0 10px rgba(117,201,138,.7);
+    }
+
+    /* GRIGLIA */
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    /* CARD */
+
     .member-card {
-      overflow: hidden;
       position: relative;
+      overflow: hidden;
       min-width: 0;
-      padding: 25px;
-      border: 1px solid rgba(214,180,94,.22);
-      border-radius: 18px;
-      background: linear-gradient(145deg, #1b1915, #101012);
-      transition: .35s ease;
+      padding: 12px;
+      border: 1px solid rgba(214,180,94,.24);
+      border-radius: 21px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.045), transparent 45%),
+        linear-gradient(145deg, #171614, #0b0b0d);
+      box-shadow: 0 15px 40px rgba(0,0,0,.25);
+      transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+      animation: cardAppear .65s ease both;
     }
 
     .member-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--gold);
-      box-shadow: 0 15px 35px rgba(214,180,94,.08);
+      transform: translateY(-7px);
+      border-color: rgba(240,213,139,.75);
+      box-shadow: 0 22px 55px rgba(214,180,94,.12);
     }
 
-    .member-card img {
+    .member-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: .8;
+    }
+
+    .member-visual {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid rgba(214,180,94,.25);
+      background:
+        radial-gradient(circle at 50% 40%, rgba(214,180,94,.2), transparent 55%),
+        linear-gradient(145deg, #202020, #0b0b0b);
+    }
+
+    .member-visual img {
       display: block;
       width: 100%;
-      max-height: 260px;
-      aspect-ratio: 1 / 1;
+      height: 100%;
       object-fit: cover;
-      border-radius: 13px;
-      border: 1px solid rgba(214,180,94,.3);
     }
 
-    .member-card h3 {
-      color: white;
-      font-size: 20px;
+    .member-placeholder {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      color: rgba(240,213,139,.9);
+      font-size: clamp(55px, 8vw, 85px);
       font-weight: 800;
-      margin: 20px 0 8px;
+      letter-spacing: -7px;
+      text-shadow: 0 0 35px rgba(214,180,94,.25);
+    }
+
+    .member-number {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(240,213,139,.5);
+      border-radius: 10px;
+      background: rgba(5,5,5,.82);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+    }
+
+    .member-info {
+      padding: 19px 12px 13px;
+    }
+
+    .member-name {
+      margin: 0 0 12px;
+      color: white;
+      font-size: 21px;
+      line-height: 1.3;
+      font-weight: 800;
       overflow-wrap: anywhere;
     }
 
-    .member-card p,
-    .member-card span {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    .member-card .role,
     .member-role {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 7px 12px;
-      border: 1px solid rgba(214,180,94,.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid rgba(214,180,94,.5);
       border-radius: 30px;
+      background: rgba(214,180,94,.09);
       color: var(--gold-light);
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
-    .member-card .member-placeholder {
-      display: grid;
-      place-items: center;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 260px;
-      border: 1px solid rgba(214,180,94,.3);
-      border-radius: 13px;
-      background: radial-gradient(circle, rgba(214,180,94,.15), transparent 65%);
-      color: var(--gold);
-      font-size: 48px;
-      font-weight: 800;
+    .member-role::before {
+      content: "✦";
+      font-size: 11px;
     }
+
+    .member-divider {
+      height: 1px;
+      margin: 18px 0;
+      background: linear-gradient(90deg, rgba(214,180,94,.35), transparent);
+    }
+
+    .member-detail {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .member-detail strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--silver);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .member-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 5px;
+      color: #85858C;
+      font-size: 10px;
+    }
+
+    /* EMPTY / ERROR */
 
     .roster-empty {
-      position: relative;
-      overflow: hidden;
       padding: 75px 30px;
       border: 1px solid rgba(214,180,94,.25);
       border-radius: 22px;
@@ -314,7 +444,16 @@
     .button-gold:hover {
       transform: translateY(-3px);
       background: white;
-      box-shadow: 0 8px 30px rgba(214,180,94,.18);
+    }
+
+    .roster-loading {
+      padding: 45px 20px;
+      color: var(--gold-light);
+      text-align: center;
+      border: 1px solid rgba(214,180,94,.2);
+      border-radius: 18px;
+      background: #111;
+      font-size: 13px;
     }
 
     .roster-footer-note {
@@ -329,24 +468,23 @@
 
     .roster-footer-note strong { color: var(--gold); }
 
-    .roster-loading {
-      padding: 45px 20px;
-      color: var(--gold-light);
-      text-align: center;
-      border: 1px solid rgba(214,180,94,.2);
-      border-radius: 18px;
-      background: #111;
-      font-size: 13px;
+    @keyframes cardAppear {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    @media (max-width: 850px) {
-      .roster-intro { gap: 35px; }
-
-      .roster-grid,
-      .members-grid,
-      .member-grid {
+    @media (max-width: 950px) {
+      .roster-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .roster-intro { gap: 35px; }
     }
 
     @media (max-width: 650px) {
@@ -383,13 +521,15 @@
 
       .roster-intro h2 { letter-spacing: -2px; }
 
-      .roster-grid,
-      .members-grid,
-      .member-grid {
-        grid-template-columns: 1fr;
-      }
+      .roster-grid { grid-template-columns: 1fr; }
 
       .roster-empty { padding: 55px 20px; }
+
+      .roster-topline {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -525,42 +665,54 @@
     `;
   }
 
-  function renderMember(member) {
+  function renderMember(member, index) {
     const nickname = escapeHTML(member.nickname || "Membro");
     const role = escapeHTML(member.role || "Membro");
     const games = escapeHTML(member.games || "Non specificati");
     const joinDate = escapeHTML(member.join_date || "");
     const photo = String(member.photo || "").trim();
+    const number = String(index + 1).padStart(2, "0");
 
-    let photoHTML = `<div class="member-placeholder">iP</div>`;
-
-    if (photo) {
-      photoHTML = `
+    const photoHTML = photo
+      ? `
         <img
           src="${escapeHTML(photo)}"
           alt="Foto di ${nickname}"
           loading="lazy"
-          onerror="this.style.display='none'"
+          onerror="this.style.display='none';this.parentElement.querySelector('.member-placeholder').style.display='grid'"
         >
-      `;
-    }
+        <div class="member-placeholder" style="display:none">iP</div>
+      `
+      : `<div class="member-placeholder">iP</div>`;
 
     return `
-      <article class="member-card">
-        ${photoHTML}
-        <h3>${nickname}</h3>
-        <span class="role">${role}</span>
+      <article class="member-card" style="animation-delay:${index * 90}ms">
+        <div class="member-visual">
+          <span class="member-number">#${number}</span>
+          ${photoHTML}
+        </div>
 
-        <p>
-          <strong>Giochi:</strong><br>
-          ${games}
-        </p>
+        <div class="member-info">
+          <h3 class="member-name">${nickname}</h3>
+          <span class="member-role">${role}</span>
 
-        ${
-          joinDate
-            ? `<p><strong>Nel clan dal:</strong><br>${joinDate}</p>`
-            : ""
-        }
+          <div class="member-divider"></div>
+
+          <p class="member-detail">
+            <strong>Giochi</strong>
+            ${games}
+          </p>
+
+          ${
+            joinDate
+              ? `
+                <span class="member-date">
+                  ◷ Nel clan dal ${joinDate}
+                </span>
+              `
+              : ""
+          }
+        </div>
       </article>
     `;
   }
@@ -597,8 +749,16 @@
       }
 
       container.innerHTML = `
+        <div class="roster-topline">
+          <div>
+            <div class="roster-topline-label">Membri ufficiali</div>
+            <div class="roster-count">${members.length} <span style="font-size:12px;color:#A9A9B0">componenti</span></div>
+          </div>
+          <div class="roster-status">ROSTER ATTIVO</div>
+        </div>
+
         <div class="roster-grid">
-          ${members.map(renderMember).join("")}
+          ${members.map((member, index) => renderMember(member, index)).join("")}
         </div>
       `;
 
