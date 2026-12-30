@@ -1,4 +1,649 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Il Clan | iPugliesi</title><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head><body>
-<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">iP</span><span>iPUGLIESI<small>OFFICIAL CLAN</small></span></a><button class="menu-toggle" aria-label="Apri menu">☰</button><nav class="main-nav"><a href="index.html">Home</a><a class="active" href="clan.html">Il Clan</a><a href="members.html">Membri</a><a href="games.html">Giochi</a><a href="events.html">Eventi</a><a href="news.html">News</a><a href="recruitment.html" class="nav-cta">Entra nel clan</a></nav></header>
-<main><section class="page-hero"><div class="container"><p class="eyebrow">01 / CHI SIAMO</p><h1>IL <em>CLAN.</em></h1><p>Una squadra, tante personalità, una passione condivisa.</p></div></section><section class="section container two-col"><div><p class="eyebrow">LA NOSTRA IDENTITÀ</p><h2>GIOCHIAMO<br><em>DA SQUADRA.</em></h2></div><div><p class="lead">iPugliesi è una community gaming che mette al centro le persone.</p><p>Qui puoi inserire la storia del clan, i suoi valori, le tappe importanti e ciò che rende unico il gruppo. Il testo è un contenuto iniziale modificabile: sostituiscilo con la vostra storia ufficiale.</p><div class="values"><div><b>01</b><span>LEALTÀ</span></div><div><b>02</b><span>RISPETTO</span></div><div><b>03</b><span>SPIRITO DI SQUADRA</span></div></div></div></section></main>
-<footer class="site-footer"><div class="container footer-inner"><a class="brand" href="index.html"><span class="brand-mark">iP</span><span>iPUGLIESI<small>OFFICIAL CLAN</small></span></a><p>Competizione. Amicizia. Identità.</p><span>© <span data-year></span> iPugliesi.</span></div></footer></body></html>
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Scopri iPugliesi, la nostra identità, i nostri valori e la nostra community gaming.">
+  <title>Il Clan | iPugliesi Official</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+
+  <style>
+    :root {
+      --black: #050505;
+      --surface: #111111;
+      --gold: #D6B45E;
+      --gold-light: #F0D58B;
+      --silver: #C5CAD2;
+      --white: #FFFFFF;
+      --muted: #B8B8BE;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--black);
+    }
+
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Manrope', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    /* HERO */
+
+    .clan-hero {
+      min-height: 690px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: 145px 0 100px;
+      background:
+        radial-gradient(ellipse at 78% 45%, rgba(214,180,94,.17), transparent 38%),
+        radial-gradient(ellipse at 15% 90%, rgba(197,202,210,.08), transparent 38%),
+        linear-gradient(125deg, #030303, #171512 55%, #050505);
+      border-bottom: 1px solid rgba(214,180,94,.2);
+    }
+
+    .clan-hero::before {
+      content: "iP";
+      position: absolute;
+      right: -15px;
+      bottom: -100px;
+      color: rgba(214,180,94,.045);
+      font-size: clamp(350px, 55vw, 700px);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -65px;
+      pointer-events: none;
+    }
+
+    .clan-hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--silver);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 15px var(--gold);
+    }
+
+    .clan-hero h1 {
+      margin: 35px 0 20px;
+      font-size: clamp(75px, 12vw, 145px);
+      line-height: .9;
+      letter-spacing: -9px;
+      font-weight: 800;
+    }
+
+    .gold-text {
+      background: linear-gradient(110deg, #FFFFFF, #C5CAD2 42%, #D6B45E 85%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .clan-hero-copy {
+      max-width: 580px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.9;
+    }
+
+    .hero-bottom {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 55px;
+      color: var(--silver);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 3px;
+    }
+
+    .hero-line {
+      width: 48px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), white);
+    }
+
+    /* IDENTITÀ */
+
+    .section {
+      padding-top: 120px;
+      padding-bottom: 120px;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 100px;
+      align-items: start;
+    }
+
+    .section-title {
+      margin: 25px 0 0;
+      font-size: clamp(42px, 6vw, 76px);
+      line-height: 1.02;
+      letter-spacing: -4px;
+      font-weight: 800;
+    }
+
+    .identity-content {
+      padding-top: 8px;
+    }
+
+    .identity-content .lead {
+      color: white;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .identity-content p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 2;
+    }
+
+    .identity-divider {
+      width: 65px;
+      height: 2px;
+      margin: 28px 0;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+
+    /* VALORI */
+
+    .values-section {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(214,180,94,.08), transparent 55%),
+        #0c0c0e;
+      border-top: 1px solid rgba(214,180,94,.18);
+      border-bottom: 1px solid rgba(214,180,94,.18);
+    }
+
+    .values-heading {
+      margin-bottom: 55px;
+    }
+
+    .values-heading h2 {
+      margin: 22px 0 0;
+      font-size: clamp(38px, 6vw, 65px);
+      line-height: 1.05;
+      letter-spacing: -3px;
+    }
+
+    .values-heading > p {
+      max-width: 480px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .value-card {
+      position: relative;
+      min-height: 285px;
+      padding: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(214,180,94,.2);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1b1915, #101012);
+      transition: .35s ease;
+    }
+
+    .value-card:hover {
+      transform: translateY(-7px);
+      border-color: var(--gold);
+      box-shadow: 0 15px 35px rgba(214,180,94,.08);
+    }
+
+    .value-number {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .value-icon {
+      width: 55px;
+      height: 55px;
+      display: grid;
+      place-items: center;
+      margin-top: 42px;
+      border: 1px solid rgba(214,180,94,.5);
+      border-radius: 16px;
+      color: var(--gold-light);
+      font-size: 24px;
+      background: rgba(214,180,94,.05);
+    }
+
+    .value-card h3 {
+      margin: 25px 0 10px;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .value-card p {
+      max-width: 270px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    /* COMMUNITY */
+
+    .community-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 35px;
+    }
+
+    .community-section h2 {
+      margin: 20px 0;
+      font-size: clamp(40px, 6vw, 70px);
+      line-height: 1.04;
+      letter-spacing: -3px;
+    }
+
+    .community-section p {
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .gold-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-shrink: 0;
+      min-height: 55px;
+      padding: 0 28px;
+      border-radius: 40px;
+      background: linear-gradient(120deg, #F0D58B, #C49B43);
+      color: #080808;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      transition: .3s ease;
+    }
+
+    .gold-button:hover {
+      transform: translateY(-3px);
+      background: white;
+      box-shadow: 0 8px 30px rgba(214,180,94,.18);
+    }
+
+    /* ANIMAZIONI */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 850px) {
+      .identity-grid {
+        gap: 45px;
+      }
+
+      .values-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .community-section {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .container {
+        width: calc(100% - 38px);
+      }
+
+      .clan-hero {
+        min-height: 680px;
+        padding-top: 125px;
+        padding-bottom: 80px;
+      }
+
+      .clan-hero h1 {
+        font-size: clamp(65px, 15vw, 95px);
+        letter-spacing: -5px;
+      }
+
+      .clan-hero-copy {
+        font-size: 13px;
+      }
+
+      .hero-bottom {
+        margin-top: 45px;
+        font-size: 8px;
+        letter-spacing: 2px;
+      }
+
+      .section {
+        padding-top: 85px;
+        padding-bottom: 85px;
+      }
+
+      .identity-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .section-title {
+        letter-spacing: -2px;
+      }
+
+      .identity-content .lead {
+        font-size: 20px;
+      }
+
+      .values-heading h2,
+      .community-section h2 {
+        letter-spacing: -2px;
+      }
+
+      .values-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .value-card {
+        min-height: 245px;
+      }
+
+      .value-icon {
+        margin-top: 28px;
+      }
+
+      .gold-button {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">iP</span>
+    <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
+  </a>
+
+  <button class="menu-toggle" aria-label="Apri menu" aria-expanded="false">☰</button>
+
+  <nav class="main-nav">
+    <a href="index.html">Home</a>
+    <a class="active" href="clan.html">Il Clan</a>
+    <a href="members.html">Membri</a>
+    <a href="games.html">Giochi</a>
+    <a href="events.html">Eventi</a>
+    <a href="news.html">News</a>
+    <a href="recruitment.html" class="nav-cta">Entra nel clan ↗</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="clan-hero">
+    <div class="container clan-hero-content">
+      <p class="eyebrow">01 / LA NOSTRA IDENTITÀ</p>
+
+      <h1>
+        MORE THAN<br>
+        <span class="gold-text">A CLAN.</span>
+      </h1>
+
+      <p class="clan-hero-copy">
+        Non siamo soltanto un gruppo di giocatori.
+        Siamo persone, amicizie e passioni che si incontrano
+        per costruire qualcosa di più grande.
+      </p>
+
+      <div class="hero-bottom">
+        <span>IPUGLIESI</span>
+        <span class="hero-line"></span>
+        <span>ONE COMMUNITY. ONE IDENTITY.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- IDENTITÀ -->
+  <section class="section container identity-grid">
+
+    <div class="reveal">
+      <p class="eyebrow">02 / CHI SIAMO</p>
+
+      <h2 class="section-title">
+        GIOCHIAMO<br>
+        <span class="gold-text">DA SQUADRA.</span>
+      </h2>
+    </div>
+
+    <div class="identity-content reveal">
+      <p class="lead">
+        Una community gaming italiana che mette al centro le persone.
+      </p>
+
+      <div class="identity-divider"></div>
+
+      <p>
+        iPugliesi nasce dalla voglia di condividere la passione
+        per il gaming e trasformarla in qualcosa che va oltre
+        una semplice partita.
+      </p>
+
+      <p>
+        Qui ogni persona può trovare il proprio spazio,
+        conoscere nuovi compagni di gioco, partecipare alle
+        attività della community e contribuire alla crescita
+        del gruppo.
+      </p>
+
+      <p>
+        Crediamo che una squadra non sia fatta soltanto
+        di risultati, ma soprattutto di rispetto, collaborazione
+        e persone che scelgono di esserci.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- VALORI -->
+  <section class="section values-section">
+    <div class="container">
+
+      <div class="values-heading reveal">
+        <p class="eyebrow">03 / I NOSTRI PRINCIPI</p>
+
+        <h2>
+          UN'IDENTITÀ.<br>
+          <span class="gold-text">TRE VALORI.</span>
+        </h2>
+
+        <p>
+          La nostra community si fonda su principi semplici,
+          ma fondamentali. Sono il modo in cui scegliamo
+          di giocare e stare insieme.
+        </p>
+      </div>
+
+      <div class="values-grid">
+
+        <article class="value-card reveal">
+          <span class="value-number">01 / LOYALTY</span>
+          <div class="value-icon">◆</div>
+          <h3>LEALTÀ</h3>
+          <p>
+            Essere parte della squadra significa esserci,
+            mantenere la parola data e sostenere i propri compagni.
+          </p>
+        </article>
+
+        <article class="value-card reveal">
+          <span class="value-number">02 / RESPECT</span>
+          <div class="value-icon">✦</div>
+          <h3>RISPETTO</h3>
+          <p>
+            Ogni membro conta. Rispetto, correttezza e
+            comportamento sono alla base della community.
+          </p>
+        </article>
+
+        <article class="value-card reveal">
+          <span class="value-number">03 / TEAMWORK</span>
+          <div class="value-icon">♟</div>
+          <h3>SPIRITO DI SQUADRA</h3>
+          <p>
+            Si vince insieme, si impara insieme e si cresce
+            insieme. Nessuno è lasciato indietro.
+          </p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="section container community-section">
+
+    <div class="reveal">
+      <p class="eyebrow">04 / IL TUO POSTO È QUI</p>
+
+      <h2>
+        IL PROSSIMO<br>
+        <span class="gold-text">POTRESTI ESSERE TU.</span>
+      </h2>
+
+      <p>
+        Vuoi conoscere la community e condividere la tua
+        passione per il gaming? Scopri come entrare
+        a far parte di iPugliesi.
+      </p>
+    </div>
+
+    <a href="recruitment.html" class="gold-button reveal">
+      ENTRA NEL CLAN <span>↗</span>
+    </a>
+
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+
+    <a class="brand" href="index.html">
+      <span class="brand-mark">iP</span>
+      <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
+    </a>
+
+    <p>Una community. Una sola identità.</p>
+
+    <span>© <span data-year></span> iPugliesi. Tutti i diritti riservati.</span>
+
+  </div>
+</footer>
+
+<script>
+  // Animazioni all'ingresso delle sezioni
+  const revealElements = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealElements.forEach(element => observer.observe(element));
+  } else {
+    revealElements.forEach(element => element.classList.add("visible"));
+  }
+
+  // Anno automatico
+  document.querySelectorAll("[data-year]").forEach(element => {
+    element.textContent = new Date().getFullYear();
+  });
+</script>
+
+</body>
+</html>
