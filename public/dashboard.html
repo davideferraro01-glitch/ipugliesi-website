@@ -85,6 +85,12 @@
       border-color: #d6b45e;
       color: #f0d17e;
     }
+    .links .member-link {
+      background: #3b3018;
+      border: 1px solid #e4c36e;
+      color: #ffe49a;
+      box-shadow: 0 0 12px rgba(214, 180, 94, 0.15);
+    }
     button {
       width: 100%;
       margin-top: 15px;
@@ -133,9 +139,17 @@
         <a href="news.html">Notizie</a>
         <a href="events.html">Eventi</a>
         <a href="recruitment.html">Candidature</a>
-        <a href="staff.html" id="staffLink" class="staff-link" hidden>
+
+        <a href="members-area.html" id="memberAreaLink"
+           class="member-link" hidden>
+          AREA RISERVATA MEMBRI
+        </a>
+
+        <a href="staff.html" id="staffLink"
+           class="staff-link" hidden>
           Pannello Staff
         </a>
+
         <a href="admin.html" id="adminLink" hidden>
           Pannello SuperAdmin
         </a>
@@ -151,6 +165,19 @@
   </main>
 
   <script>
+    const MEMBER_ROLES = [
+      "Founder",
+      "Co-Founder",
+      "Admin",
+      "Moderatore",
+      "Responsabile Operativo",
+      "Caposquadra",
+      "Veterano",
+      "Elite",
+      "Membro",
+      "Recluta"
+    ];
+
     async function loadAccount() {
       const message = document.getElementById("message");
 
@@ -179,12 +206,19 @@
           return;
         }
 
+        // Area riservata: solo membri accettati e SuperAdmin.
+        if (
+          account.role === "SuperAdmin" ||
+          MEMBER_ROLES.includes(account.role)
+        ) {
+          document.getElementById("memberAreaLink").hidden = false;
+        }
+
         if (account.role === "SuperAdmin") {
           document.getElementById("adminLink").hidden = false;
         }
 
-        // Il collegamento Staff viene mostrato solo se il server
-        // conferma che l'account può gestire le candidature.
+        // Il collegamento Staff viene mostrato solo se autorizzato dal server.
         try {
           const staffResponse = await fetch("/api/staff/applications", {
             credentials: "same-origin",
@@ -195,11 +229,12 @@
             document.getElementById("staffLink").hidden = false;
           }
         } catch (staffError) {
-          // Se il controllo non riesce, il collegamento resta nascosto.
+          // Il collegamento resta nascosto se il controllo fallisce.
         }
 
       } catch (error) {
-        message.textContent = "Errore durante il caricamento dell'account.";
+        message.textContent =
+          "Errore durante il caricamento dell'account.";
       }
     }
 
@@ -219,7 +254,8 @@
 
         window.location.href = "/login.html";
       } catch (error) {
-        message.textContent = "Non è stato possibile uscire. Riprova.";
+        message.textContent =
+          "Non è stato possibile uscire. Riprova.";
         button.disabled = false;
       }
     });
