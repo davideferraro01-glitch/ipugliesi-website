@@ -590,6 +590,32 @@ export default {
         return json({ ok: true }, 200, { "Set-Cookie": clearSessionCookie() });
       }
 
+      // AREA RISERVATA MEMBRI
+      if (path === "/members-area.html" && method === "GET") {
+        const account = await requireAccount(request, env);
+
+        if (!account) {
+          return Response.redirect(new URL("/login.html", url), 302);
+        }
+
+        const allowedRoles = [
+          "Founder",
+          "Co-Founder",
+          "Admin",
+          "Moderatore",
+          "Responsabile Operativo",
+          "Caposquadra",
+          "Veterano",
+          "Elite",
+          "Membro",
+          "Recluta"
+        ];
+
+        if (!isSuperAdmin(account) && !allowedRoles.includes(account.role)) {
+          return Response.redirect(new URL("/recruitment.html", url), 302);
+        }
+      }
+
       // DASHBOARD PERSONALE
       if (path === "/dashboard.html" && method === "GET") {
         const account = await requireAccount(request, env);
