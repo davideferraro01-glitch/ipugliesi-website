@@ -581,6 +581,18 @@ a{color:inherit;text-decoration:none}
           <span class="link-arrow">↗</span>
         </a>
 
+        <!-- NUOVA SEZIONE: GESTIONE MEMBRI -->
+
+        <a href="members-admin.html" id="membersAdminLink"
+           class="link-card special-card hidden">
+          <span class="link-icon">♙</span>
+          <div>
+            <strong>Gestione Membri</strong>
+            <small>Aggiungi, modifica, elimina e pubblica i membri del roster.</small>
+          </div>
+          <span class="link-arrow">↗</span>
+        </a>
+
         <a href="admin.html" id="adminLink"
            class="link-card special-card hidden">
           <span class="link-icon">⚙</span>
@@ -691,6 +703,21 @@ async function loadAccount() {
         document.getElementById("staffLink").classList.remove("hidden");
       }
     } catch (staffError) {
+      // Il collegamento resta nascosto se il controllo fallisce.
+    }
+
+    // Gestione membri: visibile solo con permesso members.manage.
+    try {
+      const membersResponse = await fetch("/api/members", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+
+      if (membersResponse.ok) {
+        document.getElementById("membersAdminLink")
+          .classList.remove("hidden");
+      }
+    } catch (membersError) {
       // Il collegamento resta nascosto se il controllo fallisce.
     }
 
