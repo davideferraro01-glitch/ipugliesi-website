@@ -2,6 +2,7 @@
 const encoder = new TextEncoder();
 const SESSION_DURATION = 7 * 24 * 60 * 60;
 const RATE_WINDOW = 15 * 60;
+
 const ROLES = [
   "Founder", "Co-Founder", "Admin", "Moderatore",
   "Responsabile Operativo", "Caposquadra", "Veterano",
@@ -173,7 +174,9 @@ async function hasPermission(account, permission, env) {
 
 async function requirePermission(request, env, permission) {
   const account = await requireAccount(request, env);
-  if (!account) return { error: json({ ok: false, error: "Accesso richiesto." }, 401) };
+  if (!account) {
+    return { error: json({ ok: false, error: "Accesso richiesto." }, 401) };
+  }
 
   if (!(await hasPermission(account, permission, env))) {
     return { error: json({ ok: false, error: "Permessi insufficienti." }, 403) };
@@ -225,6 +228,7 @@ async function rateLimit(request, env, action, maxAttempts) {
   return Number(row?.attempts || 0) <= maxAttempts;
 }
 
+// CREAZIONE CANDIDATURA
 async function createApplication(account, body, env) {
   const nickname = cleanText(body.nickname, 40, true);
   const discord = cleanText(body.discord || "", 80);
@@ -248,8 +252,8 @@ async function createApplication(account, body, env) {
   }
 
   const result = await env.DB.prepare(`
-    INSERT INTO applications (nickname, discord, games, message, status)
-    VALUES (?, ?, ?, ?, 'In attesa')
+    INSERT INTO applications (nickname, discord, games, message, status, rejection_reason)
+    VALUES (?, ?, ?, ?, 'In attesa', '')
   `).bind(nickname, discord, games, message).run();
 
   const applicationId = result.meta.last_row_id;
@@ -262,15 +266,28 @@ async function createApplication(account, body, env) {
   return json({ ok: true, message: "Candidatura inviata.", id: applicationId }, 201);
 }
 
-async function updateApplicationStatus(id, status, env) {
+// APPROVAZIONE E RIFIUTO CANDIDATURE
+async function updateApplicationStatus(id, status, env, rejectionReason = "") {
   const application = await env.DB.prepare(
     "SELECT * FROM applications WHERE id = ?"
   ).bind(id).first();
 
-  if (!application) return json({ ok: false, error: "Candidatura non trovata." }, 404);
+  if (!application) {
+    return json({ ok: false, error: "Candidatura non trovata." }, 404);
+  }
 
   if (!["In attesa", "Approvata", "Rifiutata"].includes(status)) {
     return json({ ok: false, error: "Stato non valido." }, 400);
+  }
+
+  const reason = cleanText(rejectionReason, 2000);
+
+  if (reason === null) {
+    return json({ ok: false, error: "Motivo non valido." }, 400);
+  }
+
+  if (status === "Rifiutata" && !reason) {
+    return json({ ok: false, error: "Inserisci il motivo del rifiuto." }, 400);
   }
 
   if (status === "Approvata") {
@@ -292,14 +309,17 @@ async function updateApplicationStatus(id, status, env) {
       }
 
       await env.DB.prepare(`
-        UPDATE accounts SET role = 'Recluta' WHERE id = ?
+        UPDATE accounts SET role = 'Recluta'
+        WHERE id = ? AND role = 'Aspirante'
       `).bind(link.account_id).run();
     }
   }
 
-  await env.DB.prepare(
-    "UPDATE applications SET status = ? WHERE id = ?"
-  ).bind(status, id).run();
+  await env.DB.prepare(`
+    UPDATE applications
+    SET status = ?, rejection_reason = ?
+    WHERE id = ?
+  `).bind(status, status === "Rifiutata" ? reason : "", id).run();
 
   return json({ ok: true, message: "Candidatura aggiornata." });
 }
@@ -597,7 +617,7 @@ export default {
         }
       }
 
-      // CANDIDATURE UTENTE
+      // INVIO CANDIDATURA
       if (path === "/api/applications" && method === "POST") {
         if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
         const account = await requireAccount(request, env);
@@ -608,12 +628,21 @@ export default {
         return createApplication(account, body, env);
       }
 
+      // CANDIDATURE PERSONALI: INCLUDE IL MOTIVO DEL RIFIUTO
       if (path === "/api/my-applications" && method === "GET") {
         const account = await requireAccount(request, env);
         if (!account) return json({ ok: false, error: "Accesso richiesto." }, 401);
 
         const result = await env.DB.prepare(`
-          SELECT a.id, a.nickname, a.discord, a.games, a.message, a.status, a.created_at
+          SELECT
+            a.id,
+            a.nickname,
+            a.discord,
+            a.games,
+            a.message,
+            a.status,
+            a.rejection_reason,
+            a.created_at
           FROM applications a
           INNER JOIN application_accounts aa ON aa.application_id = a.id
           WHERE aa.account_id = ?
@@ -623,7 +652,7 @@ export default {
         return json({ ok: true, applications: result.results || [] });
       }
 
-      // GESTIONE CANDIDATURE
+      // GESTIONE CANDIDATURE STAFF
       if (path === "/api/staff/applications" && method === "GET") {
         const access = await requirePermission(request, env, "applications.manage");
         if (access.error) return access.error;
@@ -638,15 +667,23 @@ export default {
         return json({ ok: true, applications: result.results || [] });
       }
 
+      // MODIFICA STATO CANDIDATURA
       const applicationMatch = path.match(/^\/api\/staff\/applications\/(\d+)$/);
       if (applicationMatch && method === "PATCH") {
         if (!validOrigin(request)) return json({ ok: false, error: "Richiesta non autorizzata." }, 403);
+
         const access = await requirePermission(request, env, "applications.manage");
         if (access.error) return access.error;
 
         const body = await readBody(request);
         if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
-        return updateApplicationStatus(Number(applicationMatch[1]), body.status, env);
+
+        return updateApplicationStatus(
+          Number(applicationMatch[1]),
+          body.status,
+          env,
+          body.rejectionReason ?? body.rejection_reason ?? ""
+        );
       }
 
       // PERMESSI SUPERADMIN
