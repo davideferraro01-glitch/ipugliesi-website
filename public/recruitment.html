@@ -4,77 +4,470 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Entra negli iPugliesi. Presenta la tua candidatura e diventa parte della community.">
 <title>Reclutamento | iPugliesi</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="style.css">
-<script defer src="site.js?v=20261230-3"></script>
+<script defer src="site.js?v=20261230-4"></script>
 
 <style>
+:root{
+  --black:#050505;
+  --surface:#111111;
+  --gold:#D6B45E;
+  --gold-light:#F0D58B;
+  --silver:#C5CAD2;
+  --white:#FFFFFF;
+  --muted:#B8B8BE;
+}
+
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  background:var(--black);
+  color:var(--white);
+  font-family:'Manrope',sans-serif;
+}
+
+a{color:inherit;text-decoration:none}
+
+.container{
+  width:min(1180px,calc(100% - 48px));
+  margin:0 auto;
+}
+
+/* HERO */
+
+.recruitment-hero{
+  min-height:690px;
+  display:flex;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 75% 30%,rgba(214,180,94,.16),transparent 38%),
+    radial-gradient(ellipse at 15% 80%,rgba(197,202,210,.08),transparent 35%),
+    linear-gradient(180deg,#080808 0%,#050505 100%);
+  border-bottom:1px solid rgba(214,180,94,.35);
+}
+
+.recruitment-hero::before{
+  content:"JOIN";
+  position:absolute;
+  right:-20px;
+  bottom:-100px;
+  font-size:clamp(190px,32vw,450px);
+  line-height:.8;
+  font-weight:800;
+  letter-spacing:-.09em;
+  color:rgba(255,255,255,.025);
+  pointer-events:none;
+}
+
+.hero-content{
+  position:relative;
+  z-index:1;
+  max-width:900px;
+  padding:100px 0;
+}
+
+.eyebrow{
+  color:var(--gold);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  margin-bottom:28px;
+}
+
+.recruitment-hero h1{
+  font-size:clamp(62px,11vw,138px);
+  line-height:.88;
+  letter-spacing:-.075em;
+  font-weight:800;
+  margin:0;
+}
+
+.recruitment-hero h1 span{
+  display:block;
+  background:linear-gradient(100deg,#fff 5%,var(--gold-light) 55%,var(--gold) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero-description{
+  max-width:570px;
+  margin-top:32px;
+  color:var(--muted);
+  font-size:16px;
+  line-height:1.9;
+}
+
+/* SEZIONE */
+
+.section{
+  padding:120px 0;
+}
+
+.recruitment-layout{
+  display:grid;
+  grid-template-columns:.85fr 1.15fr;
+  gap:75px;
+  align-items:start;
+}
+
+.section-label{
+  color:var(--gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+
+.intro-content h2{
+  margin:0 0 25px;
+  font-size:clamp(42px,6vw,72px);
+  line-height:.98;
+  letter-spacing:-.07em;
+  font-weight:800;
+}
+
+.intro-content h2 span{
+  color:var(--gold);
+}
+
+.intro-content>p:not(.section-label){
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.95;
+  max-width:430px;
+}
+
+.intro-divider{
+  width:65px;
+  height:2px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+  margin:35px 0;
+}
+
+.intro-note{
+  border-left:2px solid var(--gold);
+  padding:5px 0 5px 18px;
+  color:var(--silver);
+  font-size:13px;
+  line-height:1.8;
+}
+
+/* FORM */
+
+.form-panel{
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(214,180,94,.10),transparent 45%),
+    linear-gradient(145deg,#191815,#0d0d0f);
+  border:1px solid rgba(214,180,94,.3);
+  border-radius:20px;
+  padding:42px;
+  box-shadow:0 25px 80px rgba(0,0,0,.25);
+}
+
+.form-heading{
+  margin-bottom:30px;
+}
+
+.form-heading h3{
+  font-size:27px;
+  letter-spacing:-.04em;
+  margin:0 0 10px;
+}
+
+.form-heading p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin:0;
+}
+
+.account-notice{
+  color:var(--gold-light);
+  font-size:12px;
+  padding:13px 15px;
+  background:rgba(214,180,94,.07);
+  border:1px solid rgba(214,180,94,.2);
+  border-radius:8px;
+  margin-bottom:25px;
+}
+
+.apply-form label{
+  display:block;
+  color:var(--silver);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.04em;
+  margin-bottom:20px;
+}
+
+.apply-form input,
+.apply-form textarea{
+  display:block;
+  width:100%;
+  margin-top:9px;
+  padding:15px 16px;
+  background:#090909;
+  border:1px solid rgba(197,202,210,.17);
+  border-radius:8px;
+  color:#fff;
+  font-family:inherit;
+  font-size:14px;
+  outline:none;
+  transition:border-color .25s,box-shadow .25s;
+}
+
+.apply-form input:focus,
+.apply-form textarea:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(214,180,94,.08);
+}
+
+.apply-form input::placeholder,
+.apply-form textarea::placeholder{
+  color:#666;
+}
+
+.apply-form textarea{
+  resize:vertical;
+  min-height:130px;
+  line-height:1.7;
+}
+
+.apply-form input[type=number]{
+  appearance:textfield;
+  -moz-appearance:textfield;
+}
+
+.apply-form input[type=number]::-webkit-inner-spin-button,
+.apply-form input[type=number]::-webkit-outer-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
+
+.button-gold{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  padding:17px 24px;
+  border:0;
+  border-radius:5px;
+  background:linear-gradient(120deg,var(--gold-light),var(--gold));
+  color:#080808;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.09em;
+  cursor:pointer;
+  transition:transform .25s,box-shadow .25s,opacity .25s;
+}
+
+.button-gold:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 35px rgba(214,180,94,.2);
+}
+
+.button-gold:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+.application-error{
+  color:#ff8585;
+  font-size:13px;
+  line-height:1.6;
+  margin-top:15px;
+}
+
+.application-success{
+  color:#79d99a;
+  font-size:13px;
+  margin-top:15px;
+}
+
+/* STATI CANDIDATURA */
+
+.status-area{
+  width:100%;
+}
+
 .status-panel{
-  background:#151515;
-  border:1px solid #806a36;
-  border-radius:12px;
-  padding:35px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(214,180,94,.10),transparent 60%),
+    linear-gradient(145deg,#191815,#0d0d0f);
+  border:1px solid rgba(214,180,94,.3);
+  border-radius:20px;
+  padding:45px 35px;
   text-align:center;
   width:100%;
 }
+
+.status-icon{
+  width:78px;
+  height:78px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(214,180,94,.4);
+  border-radius:50%;
+  margin:0 auto 25px;
+  font-size:34px;
+  background:rgba(214,180,94,.06);
+}
+
 .status-panel h2{
-  font-size:clamp(25px,5vw,42px);
+  font-size:clamp(25px,4vw,36px);
+  letter-spacing:-.05em;
   margin:15px 0;
 }
+
 .status-panel p{
-  line-height:1.7;
-  color:#bbb;
+  line-height:1.85;
+  color:var(--muted);
+  font-size:14px;
+  max-width:490px;
+  margin:0 auto;
 }
-.status-icon{
-  font-size:48px;
-}
+
 .approved-panel{
-  border:2px solid #bd9849;
+  border-color:rgba(121,217,154,.5);
 }
+
 .approved-panel h2{
   color:#79d99a;
 }
+
 .pending-panel h2{
-  color:#d8b45b;
+  color:var(--gold-light);
 }
+
+.rejected-panel{
+  border-color:rgba(255,133,133,.4);
+}
+
 .rejected-panel h2{
   color:#ff8585;
 }
+
 .reason-box{
   display:none;
   text-align:left;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
   background:#090909;
-  border:1px solid #806a36;
+  border:1px solid rgba(214,180,94,.3);
   border-radius:8px;
   padding:18px;
   margin-top:20px;
   color:#eee;
+  font-size:13px;
+  line-height:1.8;
 }
-.reason-button{
-  margin-top:18px;
-  cursor:pointer;
-}
+
+.reason-button,
 .retry-button{
-  margin-top:15px;
-  cursor:pointer;
+  margin-top:22px;
 }
+
+.retry-button{
+  margin-top:12px;
+}
+
 .hidden{
   display:none!important;
 }
-.application-error{
-  color:#ff8585;
-  margin-top:15px;
+
+.status-error{
+  color:#ff8585!important;
 }
-.application-success{
-  color:#79d99a;
-  margin-top:15px;
+
+/* ANIMAZIONI */
+
+.reveal{
+  opacity:0;
+  transform:translateY(25px);
+  transition:opacity .7s ease,transform .7s ease;
 }
-.account-notice{
-  color:#bd9849;
-  margin-bottom:15px;
+
+.reveal.visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px){
+  .recruitment-hero{
+    min-height:600px;
+  }
+
+  .section{
+    padding:85px 0;
+  }
+
+  .recruitment-layout{
+    grid-template-columns:1fr;
+    gap:45px;
+  }
+
+  .intro-content>p:not(.section-label){
+    max-width:650px;
+  }
+}
+
+@media(max-width:650px){
+  .container{
+    width:min(100% - 36px,1180px);
+  }
+
+  .recruitment-hero{
+    min-height:540px;
+  }
+
+  .hero-content{
+    padding:80px 0;
+  }
+
+  .hero-description{
+    font-size:14px;
+  }
+
+  .form-panel{
+    padding:27px 20px;
+  }
+
+  .status-panel{
+    padding:35px 22px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+
+  .reveal{
+    opacity:1;
+    transform:none;
+  }
 }
 </style>
 </head>
@@ -84,7 +477,7 @@
 <header class="site-header">
   <a class="brand" href="index.html">
     <span class="brand-mark">iP</span>
-    <span>iPUGLIESI<small>OFFICIAL CLAN</small></span>
+    <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
   </a>
 
   <button class="menu-toggle" aria-label="Apri menu">☰</button>
@@ -102,72 +495,106 @@
 
 <main>
 
-  <section class="page-hero">
-    <div class="container">
+  <section class="recruitment-hero">
+    <div class="container hero-content reveal">
       <p class="eyebrow">06 / RECLUTAMENTO</p>
-      <h1>ENTRA IN <em>SQUADRA.</em></h1>
-      <p>Hai voglia di giocare insieme a noi? Raccontaci qualcosa di te.</p>
+      <h1>ENTRA IN <span>SQUADRA.</span></h1>
+      <p class="hero-description">
+        Hai voglia di giocare insieme a noi?
+        Raccontaci qualcosa di te e candidati per entrare
+        nella community iPugliesi.
+      </p>
     </div>
   </section>
 
-  <section class="section container two-col">
+  <section class="section">
+    <div class="container recruitment-layout">
 
-    <div>
-      <p class="eyebrow">CANDIDATURE</p>
-      <h2>IL PROSSIMO<br><em>SEI TU?</em></h2>
-      <p>
-        Vuoi entrare negli iPugliesi?
-        Compila il modulo e raccontaci qualcosa di te.
-        La candidatura verrà valutata dal nostro staff.
-      </p>
-    </div>
+      <div class="intro-content reveal">
+        <p class="section-label">CANDIDATURE UFFICIALI</p>
 
-    <div>
+        <h2>IL PROSSIMO<br><span>SEI TU?</span></h2>
 
-      <div id="statusArea" class="hidden"></div>
-
-      <form class="apply-form hidden" id="applicationForm">
-
-        <p class="account-notice" id="accountInfo">
-          Verifica account...
+        <p>
+          Vuoi entrare negli iPugliesi?
+          Compila il modulo e raccontaci qualcosa di te.
+          La tua candidatura verrà valutata dal nostro staff.
         </p>
 
-        <label>
-          Nickname
-          <input id="nickname" name="nickname" maxlength="40" required placeholder="Il tuo nickname">
-        </label>
+        <div class="intro-divider"></div>
 
-        <label>
-          Età
-          <input id="age" name="age" type="number" min="13" max="99" required placeholder="La tua età">
-        </label>
+        <div class="intro-note">
+          Ogni candidatura viene esaminata dallo staff.
+          Potrai controllare lo stato della tua richiesta
+          direttamente da questa pagina.
+        </div>
+      </div>
 
-        <label>
-          Discord
-          <input id="discord" name="discord" maxlength="80" required placeholder="Il tuo nome Discord">
-        </label>
+      <div class="reveal">
 
-        <label>
-          Giochi principali
-          <input id="games" name="games" maxlength="500" required placeholder="A cosa giochi?">
-        </label>
+        <div id="statusArea" class="status-area hidden"></div>
 
-        <label>
-          Perché vuoi entrare?
-          <textarea id="message" name="message" rows="5" maxlength="1800" required placeholder="Presentati brevemente..."></textarea>
-        </label>
+        <div class="form-panel hidden" id="formPanel">
 
-        <button class="button button-gold" id="submitButton" type="submit">
-          INVIA CANDIDATURA ↗
-        </button>
+          <div class="form-heading">
+            <p class="section-label">DIVENTA UNO DI NOI</p>
+            <h3>La tua candidatura.</h3>
+            <p>
+              Inserisci le informazioni richieste.
+              Assicurati che siano corrette prima di inviare.
+            </p>
+          </div>
 
-        <p class="application-error" id="errorMessage"></p>
-        <p class="application-success" id="successMessage"></p>
+          <form class="apply-form" id="applicationForm">
 
-      </form>
+            <p class="account-notice" id="accountInfo">
+              Verifica account...
+            </p>
+
+            <label>
+              Nickname
+              <input id="nickname" name="nickname" maxlength="40"
+                required placeholder="Il tuo nickname">
+            </label>
+
+            <label>
+              Età
+              <input id="age" name="age" type="number" min="13" max="99"
+                required placeholder="La tua età">
+            </label>
+
+            <label>
+              Discord
+              <input id="discord" name="discord" maxlength="80"
+                required placeholder="Il tuo nome Discord">
+            </label>
+
+            <label>
+              Giochi principali
+              <input id="games" name="games" maxlength="500"
+                required placeholder="A cosa giochi?">
+            </label>
+
+            <label>
+              Perché vuoi entrare?
+              <textarea id="message" name="message" rows="5"
+                maxlength="1800" required
+                placeholder="Presentati brevemente..."></textarea>
+            </label>
+
+            <button class="button-gold" id="submitButton" type="submit">
+              INVIA CANDIDATURA ↗
+            </button>
+
+            <p class="application-error" id="errorMessage"></p>
+            <p class="application-success" id="successMessage"></p>
+
+          </form>
+        </div>
+
+      </div>
 
     </div>
-
   </section>
 
 </main>
@@ -176,14 +603,15 @@
   <div class="container footer-inner">
     <a class="brand" href="index.html">
       <span class="brand-mark">iP</span>
-      <span>iPUGLIESI<small>OFFICIAL CLAN</small></span>
+      <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
     </a>
-    <span>© <span data-year></span> iPugliesi.</span>
+    <span>© <span data-year></span> iPugliesi. Tutti i diritti riservati.</span>
   </div>
 </footer>
 
 <script>
 const statusArea=document.getElementById("statusArea");
+const formPanel=document.getElementById("formPanel");
 const form=document.getElementById("applicationForm");
 const accountInfo=document.getElementById("accountInfo");
 const submitButton=document.getElementById("submitButton");
@@ -204,19 +632,20 @@ function escapeHTML(value){
 
 function showForm(){
   statusArea.classList.add("hidden");
-  form.classList.remove("hidden");
+  formPanel.classList.remove("hidden");
   accountInfo.textContent="Account riconosciuto: "+currentAccount.username;
 }
 
 function showStatus(application){
-  form.classList.add("hidden");
+  formPanel.classList.add("hidden");
   statusArea.classList.remove("hidden");
 
   if(application.status==="Approvata"){
     statusArea.innerHTML=`
       <div class="status-panel approved-panel">
         <div class="status-icon">🏆</div>
-        <h2>CANDIDATURA APPROVATA ✅</h2>
+        <p class="section-label">ESITO DELLA CANDIDATURA</p>
+        <h2>CANDIDATURA APPROVATA</h2>
         <p>
           Complimenti! La tua candidatura è stata approvata.
           Sei stato ammesso al clan iPugliesi.
@@ -229,6 +658,7 @@ function showStatus(application){
     statusArea.innerHTML=`
       <div class="status-panel pending-panel">
         <div class="status-icon">⏳</div>
+        <p class="section-label">ESITO DELLA CANDIDATURA</p>
         <h2>CANDIDATURA IN VALUTAZIONE</h2>
         <p>
           La tua candidatura è stata ricevuta.
@@ -241,14 +671,15 @@ function showStatus(application){
   if(application.status==="Rifiutata"){
     statusArea.innerHTML=`
       <div class="status-panel rejected-panel">
-        <div class="status-icon">✖</div>
+        <div class="status-icon">✕</div>
+        <p class="section-label">ESITO DELLA CANDIDATURA</p>
         <h2>CANDIDATURA RIFIUTATA</h2>
         <p>
           Questa candidatura non è stata approvata.
           Puoi leggere il motivo e ripresentarla.
         </p>
 
-        <button class="button button-gold reason-button" id="reasonButton" type="button">
+        <button class="button-gold reason-button" id="reasonButton" type="button">
           VISUALIZZA MOTIVO
         </button>
 
@@ -256,9 +687,7 @@ function showStatus(application){
           ${escapeHTML(application.rejection_reason||"Non è stato indicato un motivo.")}
         </div>
 
-        <br>
-
-        <button class="button button-gold retry-button" id="retryButton" type="button">
+        <button class="button-gold retry-button" id="retryButton" type="button">
           RITENTA CANDIDATURA
         </button>
       </div>`;
@@ -330,9 +759,12 @@ async function checkLogin(){
     statusArea.classList.remove("hidden");
     statusArea.innerHTML=`
       <div class="status-panel">
+        <div class="status-icon">!</div>
         <h2>ERRORE</h2>
-        <p>${escapeHTML(error.message)}</p>
-        <button class="button button-gold" onclick="location.reload()">RIPROVA</button>
+        <p class="status-error">${escapeHTML(error.message)}</p>
+        <button class="button-gold" onclick="location.reload()" type="button">
+          RIPROVA
+        </button>
       </div>`;
   }
 }
@@ -394,6 +826,19 @@ form.addEventListener("submit",async event=>{
 });
 
 checkLogin();
+
+const revealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("visible");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+},{threshold:.12});
+
+document.querySelectorAll(".reveal").forEach(element=>{
+  revealObserver.observe(element);
+});
 </script>
 
 </body>
