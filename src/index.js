@@ -593,7 +593,15 @@ export default {
       // DASHBOARD PERSONALE
       if (path === "/dashboard.html" && method === "GET") {
         const account = await requireAccount(request, env);
-        if (!account) return Response.redirect(new URL("/login.html", url), 302);
+
+        if (!account) {
+          return Response.redirect(new URL("/login.html", url), 302);
+        }
+
+        // Gli Aspiranti non possono accedere all'area riservata.
+        if (account.role === "Aspirante" && !isSuperAdmin(account)) {
+          return Response.redirect(new URL("/recruitment.html", url), 302);
+        }
       }
 
       // PAGINA SUPERADMIN
