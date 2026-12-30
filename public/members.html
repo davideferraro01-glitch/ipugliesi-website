@@ -26,9 +26,7 @@
       --muted: #B8B8BE;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
@@ -52,8 +50,6 @@
       width: min(1180px, calc(100% - 48px));
       margin: 0 auto;
     }
-
-    /* HERO */
 
     .roster-hero {
       min-height: 650px;
@@ -147,8 +143,6 @@
       background: linear-gradient(90deg, var(--gold), white);
     }
 
-    /* INTRO ROSTER */
-
     .roster-section {
       padding-top: 110px;
       padding-bottom: 120px;
@@ -177,13 +171,7 @@
       line-height: 2;
     }
 
-    /* AREA DINAMICA MEMBRI */
-
-    #roster-content {
-      width: 100%;
-    }
-
-    /* Griglia per i membri caricati dinamicamente */
+    #roster-content { width: 100%; }
 
     .roster-grid,
     .members-grid,
@@ -211,6 +199,7 @@
     }
 
     .member-card img {
+      display: block;
       width: 100%;
       max-height: 260px;
       aspect-ratio: 1 / 1;
@@ -224,6 +213,7 @@
       font-size: 20px;
       font-weight: 800;
       margin: 20px 0 8px;
+      overflow-wrap: anywhere;
     }
 
     .member-card p,
@@ -246,7 +236,19 @@
       letter-spacing: 1px;
     }
 
-    /* STATO VUOTO */
+    .member-card .member-placeholder {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 260px;
+      border: 1px solid rgba(214,180,94,.3);
+      border-radius: 13px;
+      background: radial-gradient(circle, rgba(214,180,94,.15), transparent 65%);
+      color: var(--gold);
+      font-size: 48px;
+      font-weight: 800;
+    }
 
     .roster-empty {
       position: relative;
@@ -274,9 +276,7 @@
       box-shadow: 0 0 35px rgba(214,180,94,.1);
     }
 
-    .roster-empty .eyebrow {
-      justify-content: center;
-    }
+    .roster-empty .eyebrow { justify-content: center; }
 
     .roster-empty h3 {
       margin: 20px 0;
@@ -299,12 +299,15 @@
       gap: 18px;
       min-height: 53px;
       padding: 0 27px;
+      border: 0;
       border-radius: 40px;
       background: linear-gradient(120deg, #F0D58B, #C49B43);
       color: #080808;
+      font-family: inherit;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: .8px;
+      cursor: pointer;
       transition: .3s ease;
     }
 
@@ -313,8 +316,6 @@
       background: white;
       box-shadow: 0 8px 30px rgba(214,180,94,.18);
     }
-
-    /* CHIUSURA */
 
     .roster-footer-note {
       margin-top: 55px;
@@ -326,29 +327,20 @@
       letter-spacing: 1px;
     }
 
-    .roster-footer-note strong {
-      color: var(--gold);
+    .roster-footer-note strong { color: var(--gold); }
+
+    .roster-loading {
+      padding: 45px 20px;
+      color: var(--gold-light);
+      text-align: center;
+      border: 1px solid rgba(214,180,94,.2);
+      border-radius: 18px;
+      background: #111;
+      font-size: 13px;
     }
-
-    /* ANIMAZIONI */
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(25px);
-      transition: opacity .8s ease, transform .8s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* RESPONSIVE */
 
     @media (max-width: 850px) {
-      .roster-intro {
-        gap: 35px;
-      }
+      .roster-intro { gap: 35px; }
 
       .roster-grid,
       .members-grid,
@@ -358,9 +350,7 @@
     }
 
     @media (max-width: 650px) {
-      .container {
-        width: calc(100% - 38px);
-      }
+      .container { width: calc(100% - 38px); }
 
       .roster-hero {
         min-height: 620px;
@@ -373,9 +363,7 @@
         letter-spacing: -5px;
       }
 
-      .hero-copy {
-        font-size: 13px;
-      }
+      .hero-copy { font-size: 13px; }
 
       .hero-bottom {
         margin-top: 45px;
@@ -393,9 +381,7 @@
         gap: 20px;
       }
 
-      .roster-intro h2 {
-        letter-spacing: -2px;
-      }
+      .roster-intro h2 { letter-spacing: -2px; }
 
       .roster-grid,
       .members-grid,
@@ -403,9 +389,7 @@
         grid-template-columns: 1fr;
       }
 
-      .roster-empty {
-        padding: 55px 20px;
-      }
+      .roster-empty { padding: 55px 20px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -415,11 +399,6 @@
         scroll-behavior: auto !important;
         animation-duration: .01ms !important;
         transition-duration: .01ms !important;
-      }
-
-      .reveal {
-        opacity: 1;
-        transform: none;
       }
     }
   </style>
@@ -448,10 +427,8 @@
 
 <main>
 
-  <!-- HERO -->
   <section class="roster-hero">
     <div class="container hero-content">
-
       <p class="eyebrow">01 / ROSTER UFFICIALE</p>
 
       <h1>
@@ -470,18 +447,14 @@
         <span class="hero-line"></span>
         <span>ONE TEAM. ONE IDENTITY.</span>
       </div>
-
     </div>
   </section>
 
-  <!-- ROSTER -->
   <section class="container roster-section">
 
     <div class="roster-intro">
-
       <div>
         <p class="eyebrow">02 / I NOSTRI MEMBRI</p>
-
         <h2>
           UN CLAN.<br>
           <span class="gold-text">UNA SQUADRA.</span>
@@ -493,29 +466,10 @@
         Scopri i profili ufficiali, i ruoli e i giochi dei
         componenti della squadra.
       </p>
-
     </div>
 
-    <!-- NON MODIFICARE QUESTO ID: VIENE UTILIZZATO DAL SISTEMA ATTUALE -->
     <div id="roster-content" aria-live="polite">
-
-      <div class="roster-empty">
-        <span class="empty-mark">iP</span>
-
-        <p class="eyebrow">ROSTER IN AGGIORNAMENTO</p>
-
-        <h3>LA SQUADRA SI STA FORMANDO.</h3>
-
-        <p>
-          I profili ufficiali saranno pubblicati qui man mano
-          che i membri verranno aggiunti al roster.
-        </p>
-
-        <a class="button-gold" href="recruitment.html">
-          CANDIDATI AL CLAN <span>↗</span>
-        </a>
-      </div>
-
+      <div class="roster-loading">Caricamento del roster ufficiale...</div>
     </div>
 
     <div class="roster-footer-note">
@@ -528,7 +482,6 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-
     <a class="brand" href="index.html">
       <span class="brand-mark">iP</span>
       <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
@@ -537,33 +490,143 @@
     <p>Una community. Una sola identità.</p>
 
     <span>© <span data-year></span> iPugliesi. Tutti i diritti riservati.</span>
-
   </div>
 </footer>
 
 <script>
-  // Animazioni delle sezioni
-  const revealElements = document.querySelectorAll(".reveal");
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    revealElements.forEach(element => observer.observe(element));
-  } else {
-    revealElements.forEach(element => element.classList.add("visible"));
-  }
-
-  // Anno automatico
   document.querySelectorAll("[data-year]").forEach(element => {
     element.textContent = new Date().getFullYear();
   });
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function renderEmptyRoster() {
+    return `
+      <div class="roster-empty">
+        <span class="empty-mark">iP</span>
+        <p class="eyebrow">ROSTER IN AGGIORNAMENTO</p>
+        <h3>LA SQUADRA SI STA FORMANDO.</h3>
+        <p>
+          I profili ufficiali saranno pubblicati qui man mano
+          che i membri verranno aggiunti al roster.
+        </p>
+        <a class="button-gold" href="recruitment.html">
+          CANDIDATI AL CLAN <span>↗</span>
+        </a>
+      </div>
+    `;
+  }
+
+  function renderMember(member) {
+    const nickname = escapeHTML(member.nickname || "Membro");
+    const role = escapeHTML(member.role || "Membro");
+    const games = escapeHTML(member.games || "Non specificati");
+    const joinDate = escapeHTML(member.join_date || "");
+    const photo = String(member.photo || "").trim();
+
+    let photoHTML = `<div class="member-placeholder">iP</div>`;
+
+    if (photo) {
+      photoHTML = `
+        <img
+          src="${escapeHTML(photo)}"
+          alt="Foto di ${nickname}"
+          loading="lazy"
+          onerror="this.style.display='none'"
+        >
+      `;
+    }
+
+    return `
+      <article class="member-card">
+        ${photoHTML}
+        <h3>${nickname}</h3>
+        <span class="role">${role}</span>
+
+        <p>
+          <strong>Giochi:</strong><br>
+          ${games}
+        </p>
+
+        ${
+          joinDate
+            ? `<p><strong>Nel clan dal:</strong><br>${joinDate}</p>`
+            : ""
+        }
+      </article>
+    `;
+  }
+
+  async function loadPublicMembers() {
+    const container = document.getElementById("roster-content");
+
+    if (!container) return;
+
+    try {
+      const response = await fetch("/api/public-members", {
+        method: "GET",
+        headers: {
+          "Accept": "application/json"
+        },
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Risposta server: " + response.status);
+      }
+
+      const data = await response.json();
+
+      if (!data || data.ok !== true || !Array.isArray(data.members)) {
+        throw new Error("Formato della risposta API non valido.");
+      }
+
+      const members = data.members;
+
+      if (members.length === 0) {
+        container.innerHTML = renderEmptyRoster();
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="roster-grid">
+          ${members.map(renderMember).join("")}
+        </div>
+      `;
+
+    } catch (error) {
+      console.error("Errore caricamento roster:", error);
+
+      container.innerHTML = `
+        <div class="roster-empty">
+          <span class="empty-mark">iP</span>
+          <p class="eyebrow">ERRORE DI CARICAMENTO</p>
+          <h3>IMPOSSIBILE CARICARE IL ROSTER.</h3>
+          <p>
+            Non è stato possibile recuperare i membri.
+            Riprova tra qualche istante.
+          </p>
+          <button
+            class="button-gold"
+            type="button"
+            onclick="loadPublicMembers()"
+          >
+            RIPROVA ↻
+          </button>
+        </div>
+      `;
+    }
+  }
+
+  loadPublicMembers();
 </script>
 
 </body>
