@@ -2,222 +2,607 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>iPugliesi | Pannello SuperAdmin</title>
-  <style>
-    * { box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Pannello di controllo SuperAdmin iPugliesi.">
+<title>SuperAdmin | iPugliesi</title>
 
-    body {
-      margin: 0;
-      background: #090909;
-      color: #eee;
-      font-family: Arial, sans-serif;
-    }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    header {
-      padding: 22px;
-      background: #111;
-      border-bottom: 1px solid #b89445;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+<style>
+:root{
+  --black:#050505;
+  --surface:#111111;
+  --gold:#D6B45E;
+  --gold-light:#F0D58B;
+  --silver:#C5CAD2;
+  --white:#FFFFFF;
+  --muted:#B8B8BE;
+}
 
-    header h1 {
-      margin: 0;
-      color: #d6b568;
-      letter-spacing: 2px;
-    }
+*{box-sizing:border-box}
 
-    button {
-      background: #c5a052;
-      color: #111;
-      border: 0;
-      padding: 11px 16px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+body{
+  margin:0;
+  background:var(--black);
+  color:var(--white);
+  font-family:'Manrope',sans-serif;
+}
 
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
+button,input,select{font-family:inherit}
 
-    main {
-      max-width: 1200px;
-      margin: auto;
-      padding: 25px 18px;
-    }
+.page{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(214,180,94,.08),transparent 40%),
+    var(--black);
+}
 
-    .welcome {
-      border: 1px solid #80662f;
-      background: linear-gradient(120deg, #19150c, #101010);
-      padding: 25px;
-      border-radius: 10px;
-      margin-bottom: 25px;
-    }
+.container{
+  width:min(1200px,calc(100% - 40px));
+  margin:0 auto;
+}
 
-    .welcome h2, .panel h2 { color: #d6b568; }
+header{
+  background:rgba(5,5,5,.9);
+  border-bottom:1px solid rgba(214,180,94,.25);
+  backdrop-filter:blur(15px);
+}
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 15px;
-      margin-bottom: 25px;
-    }
+.header-inner{
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
 
-    .stat, .panel {
-      background: #141414;
-      border: 1px solid #333;
-      border-radius: 9px;
-      padding: 20px;
-    }
+.logo{
+  color:var(--gold-light);
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-1.5px;
+  text-decoration:none;
+}
 
-    .stat span {
-      display: block;
-      color: #aaa;
-      margin-bottom: 10px;
-    }
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
 
-    .stat strong {
-      color: #d6b568;
-      font-size: 27px;
-    }
+.header-label{
+  color:var(--silver);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:3px;
+}
 
-    .table-wrap { overflow-x: auto; }
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:43px;
+  padding:11px 18px;
+  border:1px solid var(--gold);
+  border-radius:8px;
+  background:linear-gradient(110deg,#B18B3F,#E8CA7B);
+  color:#090909;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+  text-decoration:none;
+  transition:.25s;
+}
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 650px;
-    }
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 22px rgba(214,180,94,.15);
+}
 
-    th, td {
-      padding: 13px;
-      text-align: left;
-      border-bottom: 1px solid #333;
-      vertical-align: middle;
-    }
+.btn.secondary{
+  background:transparent;
+  color:var(--gold-light);
+}
 
-    th { color: #d6b568; }
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
+}
 
-    select {
-      background: #222;
-      color: white;
-      border: 1px solid #555;
-      padding: 8px;
-      border-radius: 5px;
-      max-width: 190px;
-    }
+.hero{
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  padding:85px 20px 75px;
+  border-bottom:1px solid rgba(214,180,94,.3);
+  background:
+    radial-gradient(ellipse at 50% 30%,rgba(214,180,94,.13),transparent 60%),
+    radial-gradient(ellipse at 85% 20%,rgba(197,202,210,.05),transparent 35%);
+}
 
-    .status { color: #77d99a; }
-    .error { color: #ff7777; }
-    .muted { color: #999; }
+.hero::before{
+  content:"CONTROL";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  color:rgba(255,255,255,.025);
+  font-size:clamp(90px,18vw,200px);
+  font-weight:800;
+  letter-spacing:-9px;
+  pointer-events:none;
+}
 
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+.hero-content{
+  position:relative;
+  z-index:1;
+}
 
-    .secondary {
-      background: #333;
-      color: white;
-    }
+.eyebrow{
+  color:var(--gold);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:5px;
+}
 
-    .superadmin {
-      color: #d6b568;
-      font-weight: bold;
-    }
+h1{
+  margin:22px 0 15px;
+  font-size:clamp(42px,8vw,82px);
+  line-height:1;
+  letter-spacing:-4px;
+}
 
-    .permissions-panel {
-      margin-top: 25px;
-      padding: 18px;
-      background: #0e0e0e;
-      border: 1px solid #80662f;
-      border-radius: 9px;
-    }
+.gold-text{
+  background:linear-gradient(110deg,#A98235,#F5DB94,#C49A42);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
 
-    .permissions-panel h3 {
-      color: #d6b568;
-      margin-top: 0;
-    }
+.hero p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.8;
+}
 
-    .permission-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin: 18px 0;
-    }
+main{
+  padding:55px 0 100px;
+}
 
-    .permission-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #1c1c1c;
-      border: 1px solid #333;
-      border-radius: 7px;
-      padding: 12px;
-      color: #ddd;
-    }
+.welcome{
+  padding:27px 30px;
+  margin-bottom:28px;
+  background:linear-gradient(120deg,#1b1915,#101012);
+  border:1px solid rgba(214,180,94,.35);
+  border-radius:17px;
+}
 
-    .permission-item input {
-      width: 18px;
-      height: 18px;
-      accent-color: #c5a052;
-    }
+.welcome h2{
+  color:var(--gold-light);
+  font-size:22px;
+  margin:0 0 10px;
+}
 
-    .permission-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+.welcome p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin:5px 0;
+}
 
-    @media (max-width: 600px) {
-      main { padding: 15px 10px; }
-      .panel { padding: 14px; }
-    }
-  </style>
+#admin-name{
+  color:var(--silver);
+  font-size:12px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:28px;
+}
+
+.stat{
+  padding:23px;
+  background:linear-gradient(145deg,#191817,#0e0e0f);
+  border:1px solid rgba(214,180,94,.2);
+  border-radius:15px;
+}
+
+.stat span{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+  margin-bottom:13px;
+}
+
+.stat strong{
+  color:var(--gold-light);
+  font-size:34px;
+  letter-spacing:-1px;
+}
+
+.stat small{
+  display:block;
+  color:#777;
+  font-size:10px;
+  margin-top:5px;
+}
+
+.panel{
+  padding:28px;
+  background:linear-gradient(145deg,#151514,#0d0d0e);
+  border:1px solid rgba(214,180,94,.23);
+  border-radius:18px;
+}
+
+.panel-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+.panel-heading h2{
+  color:var(--gold-light);
+  font-size:23px;
+  margin:0 0 8px;
+}
+
+.panel-heading p{
+  color:var(--muted);
+  font-size:12px;
+  margin:0;
+  line-height:1.7;
+}
+
+.search-wrap{
+  margin-bottom:20px;
+}
+
+.search-wrap label{
+  display:block;
+  color:var(--gold);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  margin-bottom:9px;
+}
+
+.search-wrap input{
+  width:100%;
+  max-width:430px;
+  min-height:45px;
+  padding:12px 15px;
+  color:white;
+  background:#0b0b0b;
+  border:1px solid rgba(214,180,94,.3);
+  border-radius:8px;
+  outline:none;
+  font-size:12px;
+}
+
+.search-wrap input:focus{
+  border-color:var(--gold);
+}
+
+#message{
+  display:none;
+  padding:15px 18px;
+  border-radius:9px;
+  margin:0 0 20px;
+  font-size:12px;
+  line-height:1.6;
+}
+
+#message.status{
+  display:block;
+  color:#a8efbd;
+  background:#14291c;
+  border:1px solid #28583a;
+}
+
+#message.error{
+  display:block;
+  color:#ffb5b5;
+  background:#321818;
+  border:1px solid #743333;
+}
+
+.table-wrap{
+  overflow-x:auto;
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:11px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:750px;
+}
+
+th,td{
+  padding:15px 13px;
+  text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  vertical-align:middle;
+  font-size:12px;
+}
+
+th{
+  color:var(--gold);
+  background:rgba(214,180,94,.06);
+  font-size:10px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+td{color:#ddd}
+
+tbody tr:hover{
+  background:rgba(255,255,255,.025);
+}
+
+tbody tr:last-child td{border-bottom:0}
+
+.account-id{
+  color:#888;
+  font-size:11px;
+}
+
+.username{
+  color:var(--white);
+  font-weight:800;
+}
+
+.superadmin{
+  color:var(--gold-light);
+  font-weight:800;
+}
+
+select{
+  max-width:190px;
+  min-height:37px;
+  padding:8px 10px;
+  color:white;
+  background:#171717;
+  border:1px solid #51452e;
+  border-radius:6px;
+  font-size:11px;
+}
+
+.status-badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:30px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.active{
+  color:#79d99a;
+  background:rgba(121,217,154,.1);
+  border:1px solid rgba(121,217,154,.2);
+}
+
+.suspended{
+  color:#ff8585;
+  background:rgba(255,133,133,.1);
+  border:1px solid rgba(255,133,133,.2);
+}
+
+.table-actions{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+}
+
+.table-actions button{
+  padding:9px 11px;
+  border:1px solid rgba(214,180,94,.35);
+  border-radius:6px;
+  background:#242018;
+  color:var(--gold-light);
+  font-size:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.table-actions button.secondary{
+  background:#292929;
+  border-color:#444;
+  color:#ddd;
+}
+
+.table-actions button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.permissions-panel{
+  margin-top:30px;
+  padding:25px;
+  background:linear-gradient(140deg,#1a1813,#0d0d0e);
+  border:1px solid rgba(214,180,94,.4);
+  border-radius:15px;
+}
+
+.permissions-panel[hidden]{display:none}
+
+.permissions-panel h3{
+  color:var(--gold-light);
+  font-size:20px;
+  margin:0 0 8px;
+}
+
+.permissions-panel>p{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.permission-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  margin:22px 0;
+}
+
+.permission-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px;
+  background:#151515;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:9px;
+  color:#ddd;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.permission-item:hover{
+  border-color:rgba(214,180,94,.4);
+}
+
+.permission-item input{
+  width:18px;
+  height:18px;
+  flex-shrink:0;
+  accent-color:var(--gold);
+}
+
+.permission-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:20px;
+}
+
+.muted{color:var(--muted)}
+
+.empty{
+  text-align:center;
+  padding:35px 20px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+footer{
+  padding:32px 20px;
+  border-top:1px solid rgba(214,180,94,.2);
+  text-align:center;
+  color:#777;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+@media(max-width:700px){
+  .container{width:calc(100% - 30px)}
+  .header-inner{min-height:68px}
+  .header-label{display:none}
+  .hero{padding:70px 15px}
+  h1{letter-spacing:-2px}
+  main{padding:35px 0 70px}
+  .stats{grid-template-columns:1fr}
+  .stat{padding:18px}
+  .stat strong{font-size:29px}
+  .panel{padding:17px}
+  .welcome{padding:22px}
+  .permission-list{grid-template-columns:1fr}
+  .permissions-panel{padding:18px}
+  .panel-heading h2{font-size:20px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    transition:none!important;
+    animation:none!important;
+  }
+}
+</style>
 </head>
 
 <body>
+<div class="page">
 
 <header>
-  <h1>iPUGLIESI</h1>
-  <button onclick="logout()">ESCI</button>
+  <div class="container header-inner">
+    <a href="/index.html" class="logo">iPugliesi</a>
+    <div class="header-right">
+      <span class="header-label">SUPERADMIN CONTROL</span>
+      <button class="btn secondary" onclick="logout()">ESCI</button>
+    </div>
+  </div>
 </header>
 
-<main>
+<section class="hero">
+  <div class="hero-content">
+    <div class="eyebrow">iPUGLIESI · CONTROL CENTER</div>
+    <h1>SUPER<span class="gold-text">ADMIN</span></h1>
+    <p>Centro di controllo e gestione della community iPugliesi.</p>
+  </div>
+</section>
+
+<main class="container">
 
   <section class="welcome">
-    <h2>Pannello SuperAdmin</h2>
-    <p>Centro di controllo del clan iPugliesi.</p>
-    <p class="muted" id="admin-name">Verifica account...</p>
+    <h2>Benvenuto nel pannello di controllo.</h2>
+    <p>Da qui puoi gestire gli account, i ruoli e le autorizzazioni dei collaboratori.</p>
+    <p id="admin-name">Verifica account...</p>
   </section>
 
   <section class="stats">
     <div class="stat">
       <span>Account registrati</span>
       <strong id="total">—</strong>
+      <small>Totale account presenti</small>
     </div>
+
     <div class="stat">
       <span>Account attivi</span>
       <strong id="active">—</strong>
+      <small>Account abilitati</small>
     </div>
+
     <div class="stat">
       <span>Account sospesi</span>
       <strong id="suspended">—</strong>
+      <small>Account temporaneamente bloccati</small>
     </div>
   </section>
 
   <section class="panel">
-    <h2>Gestione account</h2>
-    <p class="muted">Modifica ruoli, stato e permessi dei collaboratori.</p>
-    <p id="message" aria-live="polite"></p>
+
+    <div class="panel-heading">
+      <div>
+        <h2>Gestione account</h2>
+        <p>Modifica ruoli, stato e permessi dei collaboratori.</p>
+      </div>
+      <button class="btn secondary" id="refreshButton" type="button">↻ AGGIORNA</button>
+    </div>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <div class="search-wrap">
+      <label for="accountSearch">CERCA ACCOUNT</label>
+      <input
+        id="accountSearch"
+        type="search"
+        placeholder="Cerca per username o ID..."
+        autocomplete="off"
+      >
+    </div>
 
     <div class="table-wrap">
       <table>
@@ -230,26 +615,36 @@
             <th>Azioni</th>
           </tr>
         </thead>
+
         <tbody id="accounts">
-          <tr><td colspan="5">Caricamento...</td></tr>
+          <tr><td colspan="5">Caricamento account...</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="permissions-panel" id="permissionsPanel" hidden>
       <h3 id="permissionsTitle">Permessi collaboratore</h3>
-      <p class="muted">Seleziona le autorizzazioni che vuoi assegnare a questo account.</p>
+      <p>Seleziona le autorizzazioni che vuoi assegnare a questo account.</p>
 
-      <div class="permission-list" id="permissionList"></div>
+      <div class="permission-list" id="permissionList">
+        <p class="muted">Caricamento permessi...</p>
+      </div>
 
       <div class="permission-actions">
-        <button id="savePermissions" type="button">SALVA PERMESSI</button>
-        <button class="secondary" id="cancelPermissions" type="button">ANNULLA</button>
+        <button class="btn" id="savePermissions" type="button">SALVA PERMESSI</button>
+        <button class="btn secondary" id="cancelPermissions" type="button">ANNULLA</button>
       </div>
     </div>
+
   </section>
 
 </main>
+
+<footer>
+  <strong>iPUGLIESI</strong> · SUPERADMIN CONTROL CENTER · © <span id="year">2026</span>
+</footer>
+
+</div>
 
 <script>
 const roles = [
@@ -300,9 +695,28 @@ function showMessage(text, error = false) {
   const element = document.getElementById("message");
   element.textContent = text;
   element.className = error ? "error" : "status";
+  element.style.display = "block";
+}
+
+function isRootAccount(account) {
+  return String(account.username || "").toLowerCase() === "superadmin";
+}
+
+function updateStats() {
+  document.getElementById("total").textContent = accounts.length;
+
+  document.getElementById("active").textContent =
+    accounts.filter(a => a.status === "active").length;
+
+  document.getElementById("suspended").textContent =
+    accounts.filter(a => a.status === "suspended").length;
 }
 
 async function loadAccounts() {
+  const refreshButton = document.getElementById("refreshButton");
+  refreshButton.disabled = true;
+  refreshButton.textContent = "CARICAMENTO...";
+
   try {
     const me = await api("/api/me");
 
@@ -311,9 +725,9 @@ async function loadAccounts() {
       return;
     }
 
-    if (me.account.role !== "SuperAdmin") {
+    if (!me.account || me.account.role !== "SuperAdmin") {
       document.body.innerHTML =
-        "<h2 style='padding:30px;color:white'>Accesso non autorizzato.</h2>";
+        "<h2 style='padding:30px;color:white;font-family:Arial'>Accesso non autorizzato.</h2>";
       return;
     }
 
@@ -323,36 +737,49 @@ async function loadAccounts() {
     const data = await api("/api/admin/accounts");
     accounts = data.accounts || [];
 
-    document.getElementById("total").textContent = accounts.length;
-    document.getElementById("active").textContent =
-      accounts.filter(a => a.status === "active").length;
-    document.getElementById("suspended").textContent =
-      accounts.filter(a => a.status === "suspended").length;
-
+    updateStats();
     renderAccounts();
 
   } catch (error) {
     showMessage(error.message, true);
     document.getElementById("accounts").innerHTML =
       "<tr><td colspan='5'>Impossibile caricare gli account.</td></tr>";
+  } finally {
+    refreshButton.disabled = false;
+    refreshButton.textContent = "↻ AGGIORNA";
   }
 }
 
 function renderAccounts() {
   const tbody = document.getElementById("accounts");
+  const search = document.getElementById("accountSearch").value.trim().toLowerCase();
+
   tbody.innerHTML = "";
 
-  accounts.forEach(account => {
+  const filtered = accounts.filter(account =>
+    String(account.username || "").toLowerCase().includes(search) ||
+    String(account.id || "").toLowerCase().includes(search)
+  );
+
+  if (!filtered.length) {
+    tbody.innerHTML =
+      "<tr><td colspan='5' class='empty'>Nessun account trovato.</td></tr>";
+    return;
+  }
+
+  filtered.forEach(account => {
     const tr = document.createElement("tr");
 
     const id = document.createElement("td");
     id.textContent = account.id;
+    id.className = "account-id";
 
     const username = document.createElement("td");
     username.textContent = account.username;
+    username.className = "username";
 
     const roleCell = document.createElement("td");
-    const isRoot = account.username.toLowerCase() === "superadmin";
+    const isRoot = isRootAccount(account);
 
     if (isRoot) {
       const rootLabel = document.createElement("span");
@@ -361,6 +788,7 @@ function renderAccounts() {
       roleCell.appendChild(rootLabel);
     } else {
       const roleSelect = document.createElement("select");
+      roleSelect.setAttribute("aria-label", "Ruolo di " + account.username);
 
       roles.forEach(role => {
         const option = document.createElement("option");
@@ -374,6 +802,7 @@ function renderAccounts() {
 
       const save = document.createElement("button");
       save.textContent = "Salva";
+      save.style.marginTop = "7px";
 
       save.addEventListener("click", async () => {
         save.disabled = true;
@@ -397,16 +826,21 @@ function renderAccounts() {
         }
       });
 
-      roleCell.appendChild(document.createTextNode(" "));
+      roleCell.appendChild(document.createElement("br"));
       roleCell.appendChild(save);
     }
 
     const statusCell = document.createElement("td");
-    statusCell.textContent = account.status;
-    statusCell.className =
-      account.status === "active" ? "status" : "error";
+    const statusBadge = document.createElement("span");
+    statusBadge.textContent = account.status === "active" ? "ATTIVO" : "SOSPESO";
+    statusBadge.className =
+      "status-badge " +
+      (account.status === "active" ? "active" : "suspended");
+
+    statusCell.appendChild(statusBadge);
 
     const actions = document.createElement("td");
+    actions.className = "table-actions";
 
     if (!isRoot) {
       const statusButton = document.createElement("button");
@@ -442,8 +876,8 @@ function renderAccounts() {
       });
 
       const permissionsButton = document.createElement("button");
-      permissionsButton.style.marginLeft = "5px";
       permissionsButton.textContent = "Permessi";
+
       permissionsButton.addEventListener("click", () => {
         openPermissions(account);
       });
@@ -475,6 +909,8 @@ async function openPermissions(account) {
     const data = await api(
       "/api/admin/accounts/" + account.id + "/permissions"
     );
+
+    if (selectedAccountId !== account.id) return;
 
     const currentPermissions = data.permissions || [];
     list.innerHTML = "";
@@ -539,6 +975,10 @@ document.getElementById("cancelPermissions").addEventListener("click", () => {
   document.getElementById("permissionsPanel").hidden = true;
 });
 
+document.getElementById("refreshButton").addEventListener("click", loadAccounts);
+
+document.getElementById("accountSearch").addEventListener("input", renderAccounts);
+
 async function logout() {
   try {
     await api("/api/logout", { method: "POST" });
@@ -546,6 +986,8 @@ async function logout() {
     location.href = "/login.html";
   }
 }
+
+document.getElementById("year").textContent = new Date().getFullYear();
 
 loadAccounts();
 </script>
