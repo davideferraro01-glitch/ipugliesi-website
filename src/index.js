@@ -1045,7 +1045,7 @@ export default {
       }
 
       // ELENCO PUBBLICO DEI MEMBRI
-      // Mostra membri manuali pubblicati e account attivi con ruolo da Recluta in su.
+      // Evita duplicati confrontando anche il nickname con l'username.
       if (path === "/api/public-members" && method === "GET") {
         const placeholders = MEMBER_ROLES.map(() => "?").join(", ");
 
@@ -1084,6 +1084,7 @@ export default {
               SELECT 1
               FROM members m
               WHERE m.account_id = a.id
+                 OR LOWER(TRIM(m.nickname)) = LOWER(TRIM(a.username))
             )
 
           ORDER BY join_date DESC, nickname COLLATE NOCASE ASC
