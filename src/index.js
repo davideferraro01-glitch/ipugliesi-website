@@ -310,9 +310,21 @@ async function updateApplicationStatus(id, status, env, rejectionReason = "") {
 
       if (!existing) {
         await env.DB.prepare(`
-          INSERT INTO members (nickname, role, games, join_date, account_id)
-          VALUES (?, 'Recluta', ?, date('now'), ?)
-        `).bind(application.nickname, application.games || "", link.account_id).run();
+          INSERT INTO members (
+            nickname, role, games, join_date, account_id, is_public
+          )
+          VALUES (?, 'Recluta', ?, date('now'), ?, 1)
+        `).bind(
+          application.nickname,
+          application.games || "",
+          link.account_id
+        ).run();
+      } else {
+        await env.DB.prepare(`
+          UPDATE members
+          SET is_public = 1, role = 'Recluta'
+          WHERE account_id = ?
+        `).bind(link.account_id).run();
       }
 
       await env.DB.prepare(`
@@ -423,7 +435,6 @@ async function collectionRequest(request, env, account, name, id) {
       return json({ ok: false, error: "Controlla i campi obbligatori." }, 400);
     }
 
-    // Visibilità pubblica dei membri: nascosti per impostazione predefinita
     if (name === "members") {
       const flag = body.is_public === undefined ? 0 : body.is_public;
 
@@ -451,7 +462,6 @@ async function collectionRequest(request, env, account, name, id) {
 
     let values = validateCollectionBody(config, body, true);
 
-    // Permette di aggiornare anche solo la visibilità del membro
     if (name === "members" &&
         Object.prototype.hasOwnProperty.call(body, "is_public")) {
       const flag = body.is_public;
@@ -1035,14 +1045,49 @@ export default {
       }
 
       // ELENCO PUBBLICO DEI MEMBRI
-      // Restituisce esclusivamente i membri selezionati per il sito pubblico.
+      // Mostra membri manuali pubblicati e account attivi con ruolo da Recluta in su.
       if (path === "/api/public-members" && method === "GET") {
+        const placeholders = MEMBER_ROLES.map(() => "?").join(", ");
+
         const result = await env.DB.prepare(`
-          SELECT id, nickname, role, photo, games, join_date
-          FROM members
-          WHERE is_public = 1
-          ORDER BY id DESC
-        `).all();
+          SELECT
+            m.id,
+            m.nickname,
+            m.role,
+            m.photo,
+            m.games,
+            m.join_date
+          FROM members m
+          LEFT JOIN accounts a ON a.id = m.account_id
+          WHERE m.is_public = 1
+            AND (
+              m.account_id IS NULL
+              OR (
+                a.status = 'active'
+                AND a.role IN (${placeholders})
+              )
+            )
+
+          UNION ALL
+
+          SELECT
+            -a.id AS id,
+            a.username AS nickname,
+            a.role,
+            '' AS photo,
+            '' AS games,
+            date('now') AS join_date
+          FROM accounts a
+          WHERE a.status = 'active'
+            AND a.role IN (${placeholders})
+            AND NOT EXISTS (
+              SELECT 1
+              FROM members m
+              WHERE m.account_id = a.id
+            )
+
+          ORDER BY join_date DESC, nickname COLLATE NOCASE ASC
+        `).bind(...MEMBER_ROLES, ...MEMBER_ROLES).all();
 
         return json({
           ok: true,
@@ -1061,7 +1106,6 @@ export default {
 
         let account;
 
-        // L'elenco completo dei membri è riservato a chi ha members.manage.
         if (name === "members") {
           const access = await requirePermission(
             request,
