@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Gestione Membri | iPugliesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root{
+  --black:#050505;
+  --gold:#D6B45E;
+  --gold-light:#F0D58B;
+  --silver:#C5CAD2;
+  --white:#fff;
+  --muted:#aaaab1;
+  --red:#e46d6d;
+  --green:#77c99a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--black);
+  color:var(--white);
+  font-family:Manrope,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+.container{width:min(1180px,calc(100% - 40px));margin:auto}
+header{
+  border-bottom:1px solid rgba(214,180,94,.25);
+  background:#080808;
+}
+.header-inner{
+  min-height:78px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.12em;font-size:13px}
+.brand-mark{
+  width:42px;height:42px;display:grid;place-items:center;
+  border:1px solid var(--gold);border-radius:10px;color:var(--gold-light)
+}
+.brand small{display:block;color:var(--gold);font-size:9px;margin-top:4px}
+.back-link{font-size:11px;color:var(--gold-light);font-weight:800}
+.hero{
+  padding:65px 0 45px;
+  background:radial-gradient(ellipse at 85% 0%,rgba(214,180,94,.14),transparent 45%),#080808;
+  border-bottom:1px solid rgba(214,180,94,.2);
+}
+.eyebrow{font-size:10px;letter-spacing:.25em;font-weight:800;color:var(--gold);margin:0 0 15px}
+h1{font-size:clamp(38px,7vw,72px);line-height:1;letter-spacing:-.07em;margin:0}
+h1 span{color:var(--gold-light)}
+.hero p.description{font-size:13px;color:var(--muted);line-height:1.8;max-width:620px;margin:18px 0 0}
+main{padding:40px 0 90px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:30px
+}
+.stat{
+  padding:20px;background:#121212;border:1px solid rgba(214,180,94,.2);border-radius:12px
+}
+.stat small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.12em}
+.stat strong{display:block;color:var(--gold-light);font-size:27px;margin-top:8px}
+.panel{
+  background:linear-gradient(145deg,#191815,#0d0d0f);
+  border:1px solid rgba(214,180,94,.23);
+  border-radius:16px;padding:25px;margin-bottom:25px
+}
+.panel h2{font-size:21px;letter-spacing:-.04em;margin:0 0 8px}
+.panel-description{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 22px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--gold-light)}
+input,select,textarea{
+  width:100%;padding:14px;background:#080808;color:#fff;
+  border:1px solid rgba(197,202,210,.2);border-radius:7px;
+  font:inherit;font-size:13px;outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:85px;resize:vertical}
+.checkbox-line{
+  display:flex;align-items:center;gap:10px;padding:13px;
+  border:1px solid rgba(214,180,94,.2);border-radius:8px;
+  background:rgba(255,255,255,.025)
+}
+.checkbox-line input{width:18px;height:18px;accent-color:var(--gold)}
+.checkbox-line label{letter-spacing:0;font-size:12px;color:#eee}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{
+  border:1px solid var(--gold);background:var(--gold);color:#080808;
+  padding:13px 19px;border-radius:6px;font-family:inherit;
+  font-size:10px;font-weight:800;letter-spacing:.1em;cursor:pointer
+}
+button:hover{background:var(--gold-light)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:transparent;color:var(--gold-light)}
+button.danger{background:transparent;color:var(--red);border-color:rgba(228,109,109,.5)}
+button.small{padding:9px 12px;font-size:9px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{width:auto;min-width:160px}
+.member-list{display:grid;gap:12px}
+.member-card{
+  display:grid;grid-template-columns:75px minmax(0,1fr) auto;
+  align-items:center;gap:16px;padding:16px;
+  border:1px solid rgba(197,202,210,.13);border-radius:12px;background:#111
+}
+.member-photo{
+  width:75px;height:75px;object-fit:cover;border-radius:9px;
+  background:#222;border:1px solid rgba(214,180,94,.3)
+}
+.member-name{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.member-meta{font-size:11px;color:var(--muted);line-height:1.8;margin-top:5px}
+.member-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.status{
+  display:inline-block;padding:5px 8px;border-radius:5px;
+  font-size:9px;font-weight:800;letter-spacing:.06em;margin-top:7px
+}
+.status.public{color:var(--green);background:rgba(119,201,154,.1)}
+.status.private{color:var(--gold-light);background:rgba(214,180,94,.1)}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px}
+.message{font-size:12px;line-height:1.7;margin-top:15px}
+.message.error{color:var(--red)}
+.message.success{color:var(--green)}
+.hidden{display:none!important}
+.loading{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+footer{padding:25px 0;border-top:1px solid rgba(214,180,94,.2);color:var(--muted);font-size:10px}
+@media(max-width:700px){
+  .stats{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .member-card{grid-template-columns:58px minmax(0,1fr)}
+  .member-photo{width:58px;height:58px}
+  .member-actions{grid-column:1/-1;justify-content:flex-start}
+  .panel{padding:19px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">iP</span>
+      <span>iPUGLIESI<small>OFFICIAL COMMUNITY</small></span>
+    </a>
+    <a class="back-link" href="dashboard.html">← DASHBOARD</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <p class="eyebrow">CONTROL PANEL / ROSTER</p>
+    <h1>GESTIONE <span>MEMBRI.</span></h1>
+    <p class="description">
+      Gestisci la squadra ufficiale iPugliesi. Puoi aggiungere membri,
+      aggiornare i loro dati e scegliere chi mostrare nella pagina pubblica.
+    </p>
+  </div>
+</section>
+
+<main class="container">
+
+  <div id="loading" class="loading">Verifica autorizzazioni e caricamento...</div>
+
+  <div id="application" class="hidden">
+
+    <section class="stats">
+      <div class="stat">
+        <small>MEMBRI TOTALI</small>
+        <strong id="totalCount">0</strong>
+      </div>
+      <div class="stat">
+        <small>PUBBLICATI</small>
+        <strong id="publicCount">0</strong>
+      </div>
+      <div class="stat">
+        <small>NASCOSTI</small>
+        <strong id="privateCount">0</strong>
+      </div>
+    </section>
+
+    <section class="panel" id="editorPanel">
+      <p class="eyebrow">GESTIONE ROSTER</p>
+      <h2 id="formTitle">Aggiungi un membro.</h2>
+      <p class="panel-description">
+        Compila i dati del membro. Per impostazione predefinita
+        il nuovo profilo non sarà visibile al pubblico.
+      </p>
+
+      <form id="memberForm">
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="nickname">NICKNAME *</label>
+            <input id="nickname" maxlength="80" required placeholder="Nickname del membro">
+          </div>
+
+          <div class="field">
+            <label for="role">RUOLO *</label>
+            <select id="role" required>
+              <option value="">Seleziona ruolo</option>
+              <option>Founder</option>
+              <option>Co-Founder</option>
+              <option>Admin</option>
+              <option>Moderatore</option>
+              <option>Responsabile Operativo</option>
+              <option>Caposquadra</option>
+              <option>Veterano</option>
+              <option>Elite</option>
+              <option>Membro</option>
+              <option>Recluta</option>
+              <option>Aspirante</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="photo">URL FOTO</label>
+            <input id="photo" type="url" placeholder="https://...">
+          </div>
+
+          <div class="field full">
+            <label for="games">GIOCHI</label>
+            <input id="games" maxlength="500" placeholder="GTA V, FIFA, Minecraft...">
+          </div>
+
+          <div class="field">
+            <label for="joinDate">DATA INGRESSO</label>
+            <input id="joinDate" type="date">
+          </div>
+
+          <div class="field">
+            <label>VISIBILITÀ</label>
+            <div class="checkbox-line">
+              <input id="isPublic" type="checkbox">
+              <label for="isPublic">Mostra nel sito pubblico</label>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="saveButton">SALVA MEMBRO</button>
+          <button type="button" class="secondary hidden" id="cancelButton">ANNULLA MODIFICA</button>
+        </div>
+        <p id="formMessage" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">ARCHIVIO MEMBRI</p>
+      <h2>Roster completo.</h2>
+      <p class="panel-description">
+        Qui trovi tutti i membri, compresi quelli non ancora pubblicati.
+      </p>
+
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Cerca per nickname o ruolo...">
+        <select id="filterSelect">
+          <option value="all">Tutti i membri</option>
+          <option value="public">Solo pubblicati</option>
+          <option value="private">Solo nascosti</option>
+        </select>
+      </div>
+
+      <div id="memberList" class="member-list">
+        <div class="empty">Nessun membro disponibile.</div>
+      </div>
+      <p id="listMessage" class="message" role="status"></p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> iPugliesi · Pannello gestione membri</div>
+</footer>
+
+<script>
+const API = "/api/members";
+
+let members = [];
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function safePhoto(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    return ["https:","http:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+async function request(url, options = {}) {
+  const response = await fetch(url, {
+    credentials:"same-origin",
+    cache:"no-store",
+    ...options,
+    headers:{
+      ...(options.headers || {}),
+      ...(options.body ? {"Content-Type":"application/json"} : {})
+    }
+  });
+
+  let data = {};
+  try { data = await response.json(); } catch {}
+
+  if (!response.ok || data.ok === false) {
+    throw new Error(data.error || data.message || `Errore HTTP ${response.status}`);
+  }
+  return data;
+}
+
+function showMessage(element, message, type = "") {
+  element.textContent = message;
+  element.className = "message " + type;
+}
+
+async function checkAccess() {
+  try {
+    const me = await request("/api/me");
+
+    if (!me.ok || !me.authenticated || me.account?.status !== "active") {
+      location.href = "/login.html";
+      return;
+    }
+
+    // L'endpoint protetto verifica il permesso members.manage.
+    await request(API);
+
+    $("loading").classList.add("hidden");
+    $("application").classList.remove("hidden");
+
+    await loadMembers();
+  } catch (error) {
+    $("loading").textContent =
+      "Accesso non autorizzato oppure errore nel caricamento. " +
+      "Torna alla dashboard o contatta un amministratore.";
+  }
+}
+
+async function loadMembers() {
+  try {
+    const data = await request(API);
+    members = Array.isArray(data.items) ? data.items : [];
+    renderMembers();
+  } catch (error) {
+    showMessage($("listMessage"), error.message, "error");
+  }
+}
+
+function renderMembers() {
+  const total = members.length;
+  const published = members.filter(member => Number(member.is_public) === 1).length;
+
+  $("totalCount").textContent = total;
+  $("publicCount").textContent = published;
+  $("privateCount").textContent = total - published;
+
+  const query = $("searchInput").value.trim().toLowerCase();
+  const filter = $("filterSelect").value;
+
+  const filtered = members.filter(member => {
+    const isPublic = Number(member.is_public) === 1;
+    const matchesFilter =
+      filter === "all" ||
+      (filter === "public" && isPublic) ||
+      (filter === "private" && !isPublic);
+
+    const matchesSearch =
+      String(member.nickname || "").toLowerCase().includes(query) ||
+      String(member.role || "").toLowerCase().includes(query);
+
+    return matchesFilter && matchesSearch;
+  });
+
+  const list = $("memberList");
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">Nessun membro trovato.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(member => {
+    const id = Number(member.id);
+    const isPublic = Number(member.is_public) === 1;
+    const photo = safePhoto(member.photo);
+    const image = photo
+      ? `<img class="member-photo" src="${escapeHTML(photo)}" alt="">`
+      : `<div class="member-photo"></div>`;
+
+    return `
+      <article class="member-card">
+        ${image}
+        <div>
+          <div class="member-name">${escapeHTML(member.nickname)}</div>
+          <div class="member-meta">
+            ${escapeHTML(member.role || "Nessun ruolo")}<br>
+            Giochi: ${escapeHTML(member.games || "Non specificati")}<br>
+            Ingresso: ${escapeHTML(member.join_date || "Non specificato")}
+          </div>
+          <span class="status ${isPublic ? "public" : "private"}">
+            ${isPublic ? "PUBBLICATO" : "NASCOSTO"}
+          </span>
+        </div>
+        <div class="member-actions">
+          <button class="small secondary" data-action="edit" data-id="${id}">MODIFICA</button>
+          <button class="small secondary" data-action="toggle" data-id="${id}">
+            ${isPublic ? "NASCONDI" : "PUBBLICA"}
+          </button>
+          <button class="small danger" data-action="delete" data-id="${id}">ELIMINA</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function resetForm() {
+  editingId = null;
+  $("memberForm").reset();
+  $("formTitle").textContent = "Aggiungi un membro.";
+  $("saveButton").textContent = "SALVA MEMBRO";
+  $("cancelButton").classList.add("hidden");
+  $("formMessage").textContent = "";
+}
+
+$("memberForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("saveButton");
+  const wasEditing = editingId !== null;
+
+  const payload = {
+    nickname:$("nickname").value.trim(),
+    role:$("role").value,
+    photo:$("photo").value.trim(),
+    games:$("games").value.trim(),
+    join_date:$("joinDate").value,
+    is_public:$("isPublic").checked ? 1 : 0
+  };
+
+  if (!payload.nickname || !payload.role) {
+    showMessage($("formMessage"), "Inserisci nickname e ruolo.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "SALVATAGGIO...";
+
+  try {
+    if (wasEditing) {
+      await request(`${API}/${editingId}`, {
+        method:"PATCH",
+        body:JSON.stringify(payload)
+      });
+    } else {
+      await request(API, {
+        method:"POST",
+        body:JSON.stringify(payload)
+      });
+    }
+
+    resetForm();
+    showMessage(
+      $("formMessage"),
+      wasEditing ? "Membro aggiornato correttamente." : "Membro aggiunto correttamente.",
+      "success"
+    );
+    await loadMembers();
+
+  } catch (error) {
+    showMessage($("formMessage"), error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "SALVA MEMBRO";
+  }
+});
+
+$("cancelButton").addEventListener("click", resetForm);
+
+$("memberList").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = Number(button.dataset.id);
+  const action = button.dataset.action;
+  const member = members.find(item => Number(item.id) === id);
+
+  if (!member) return;
+
+  if (action === "edit") {
+    editingId = id;
+    $("formTitle").textContent = "Modifica membro.";
+    $("nickname").value = member.nickname || "";
+    $("role").value = member.role || "";
+    $("photo").value = member.photo || "";
+    $("games").value = member.games || "";
+    $("joinDate").value = member.join_date || "";
+    $("isPublic").checked = Number(member.is_public) === 1;
+    $("saveButton").textContent = "SALVA MODIFICHE";
+    $("cancelButton").classList.remove("hidden");
+    $("editorPanel").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+
+  if (action === "toggle") {
+    const newValue = Number(member.is_public) === 1 ? 0 : 1;
+    button.disabled = true;
+
+    try {
+      await request(`${API}/${id}`, {
+        method:"PATCH",
+        body:JSON.stringify({is_public:newValue})
+      });
+      await loadMembers();
+    } catch (error) {
+      showMessage($("listMessage"), error.message, "error");
+      button.disabled = false;
+    }
+    return;
+  }
+
+  if (action === "delete") {
+    if (!confirm(`Vuoi eliminare definitivamente ${member.nickname}?`)) return;
+
+    button.disabled = true;
+    try {
+      await request(`${API}/${id}`, {method:"DELETE"});
+      if (editingId === id) resetForm();
+      await loadMembers();
+      showMessage($("listMessage"), "Membro eliminato.", "success");
+    } catch (error) {
+      showMessage($("listMessage"), error.message, "error");
+      button.disabled = false;
+    }
+  }
+});
+
+$("searchInput").addEventListener("input", renderMembers);
+$("filterSelect").addEventListener("change", renderMembers);
+$("year").textContent = new Date().getFullYear();
+
+checkAccess();
+</script>
+</body>
+</html>
