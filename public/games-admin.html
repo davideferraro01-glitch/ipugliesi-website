@@ -1,0 +1,1097 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Gestione giochi ufficiale iPugliesi.">
+<title>Gestione Giochi | iPugliesi</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --black:#050505;
+  --surface:#111;
+  --gold:#D6B45E;
+  --gold-light:#F0D58B;
+  --silver:#C5CAD2;
+  --white:#fff;
+  --muted:#aaaab1;
+  --green:#79d99a;
+  --red:#ff8585;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--black);
+  color:var(--white);
+  font-family:'Manrope',sans-serif;
+}
+
+button,input,textarea,select{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+
+.page{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(214,180,94,.08),transparent 40%),
+    var(--black);
+}
+
+.container{
+  width:min(1150px,calc(100% - 40px));
+  margin:0 auto;
+}
+
+header{
+  border-bottom:1px solid rgba(214,180,94,.25);
+  background:rgba(5,5,5,.92);
+  backdrop-filter:blur(15px);
+}
+
+.header-inner{
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+
+.logo{
+  color:var(--gold-light);
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-1.5px;
+  text-decoration:none;
+}
+
+.header-tag{
+  color:var(--silver);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:3px;
+}
+
+.hero{
+  padding:75px 20px;
+  text-align:center;
+  border-bottom:1px solid rgba(214,180,94,.25);
+  background:radial-gradient(ellipse at 50% 30%,rgba(214,180,94,.13),transparent 60%);
+}
+
+.eyebrow{
+  color:var(--gold);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:5px;
+}
+
+h1{
+  margin:20px 0 15px;
+  font-size:clamp(38px,7vw,72px);
+  line-height:1;
+  letter-spacing:-3px;
+}
+
+.gold-text{
+  background:linear-gradient(110deg,#A98235,#F5DB94,#C49A42);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+}
+
+main{padding:40px 0 90px}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:30px;
+}
+
+.btn{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  min-height:43px;
+  padding:11px 17px;
+  border:1px solid var(--gold);
+  border-radius:8px;
+  background:linear-gradient(110deg,#B18B3F,#E8CA7B);
+  color:#090909;
+  font-size:10px;
+  font-weight:800;
+  text-decoration:none;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 22px rgba(214,180,94,.15);
+}
+
+.btn.secondary{
+  color:var(--gold-light);
+  background:transparent;
+}
+
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.section-title{margin:0 0 22px}
+
+.section-title span{
+  color:var(--gold);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:4px;
+}
+
+.section-title h2{
+  margin:9px 0;
+  font-size:27px;
+  letter-spacing:-1px;
+}
+
+.panel{
+  padding:27px;
+  margin-bottom:30px;
+  border:1px solid rgba(214,180,94,.23);
+  border-radius:17px;
+  background:linear-gradient(145deg,#191817,#0e0e0f);
+}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px;
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+}
+
+.field.full{grid-column:1/-1}
+
+.field label{
+  color:var(--gold-light);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+.field input,
+.field textarea,
+.field select{
+  width:100%;
+  min-width:0;
+  padding:13px 14px;
+  color:#fff;
+  background:#090909;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:8px;
+  outline:none;
+  font-size:12px;
+  transition:border-color .2s;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus{
+  border-color:var(--gold);
+}
+
+.field textarea{
+  min-height:115px;
+  resize:vertical;
+  line-height:1.7;
+}
+
+.field select option{
+  background:#111;
+  color:#fff;
+}
+
+.hint{
+  color:#85858c;
+  font-size:10px;
+  line-height:1.6;
+}
+
+.checkbox-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:20px;
+  padding:15px;
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:9px;
+}
+
+.checkbox-row label{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#ddd;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.checkbox-row input{
+  accent-color:var(--gold);
+  width:17px;
+  height:17px;
+}
+
+.form-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:23px;
+}
+
+#cancelEdit{display:none}
+
+#message{
+  display:none;
+  padding:15px 18px;
+  margin-bottom:22px;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.7;
+}
+
+#message.success{
+  display:block;
+  color:#a8efbd;
+  background:#14291c;
+  border:1px solid #28583a;
+}
+
+#message.error{
+  display:block;
+  color:#ffb5b5;
+  background:#321818;
+  border:1px solid #743333;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+  margin-bottom:25px;
+}
+
+.stat{
+  padding:18px;
+  background:#111;
+  border:1px solid rgba(214,180,94,.18);
+  border-radius:12px;
+}
+
+.stat strong{
+  display:block;
+  color:var(--gold-light);
+  font-size:27px;
+}
+
+.stat span{
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1px;
+}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.toolbar input,
+.toolbar select{
+  min-height:43px;
+  padding:10px 13px;
+  color:#fff;
+  background:#111;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:8px;
+  outline:none;
+  font-size:11px;
+}
+
+.toolbar input{
+  flex:1;
+  min-width:180px;
+}
+
+.toolbar select{min-width:190px}
+
+.game-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+
+.game-card{
+  min-width:0;
+  overflow:hidden;
+  border:1px solid rgba(214,180,94,.2);
+  border-radius:14px;
+  background:linear-gradient(145deg,#191817,#0e0e0f);
+}
+
+.game-cover{
+  height:155px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:#090909;
+  border-bottom:1px solid rgba(214,180,94,.15);
+}
+
+.game-cover img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.game-cover-placeholder{
+  color:#777;
+  font-size:40px;
+}
+
+.game-body{padding:19px}
+
+.game-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.game-heading h3{
+  margin:0;
+  color:var(--gold-light);
+  font-size:17px;
+  overflow-wrap:anywhere;
+}
+
+.category{
+  display:inline-block;
+  margin-top:8px;
+  color:var(--gold);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+.game-description{
+  color:#bbb;
+  font-size:11px;
+  line-height:1.8;
+  margin:15px 0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.game-meta{
+  color:#888;
+  font-size:10px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+
+.game-status{
+  display:inline-flex;
+  padding:6px 9px;
+  border-radius:30px;
+  font-size:9px;
+  font-weight:800;
+  white-space:nowrap;
+  border:1px solid transparent;
+}
+
+.visible{
+  color:#79d99a;
+  background:rgba(121,217,154,.09);
+  border-color:rgba(121,217,154,.2);
+}
+
+.hidden-status{
+  color:#f0c86c;
+  background:rgba(240,200,108,.09);
+  border-color:rgba(240,200,108,.2);
+}
+
+.game-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:18px;
+  padding-top:15px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+
+.game-actions button{
+  flex:1 1 100px;
+  min-height:37px;
+  padding:9px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:7px;
+  background:#252525;
+  color:#eee;
+  font-size:9px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.game-actions button:hover{filter:brightness(1.25)}
+
+.game-actions .edit{
+  color:var(--gold-light);
+  border-color:rgba(214,180,94,.35);
+}
+
+.game-actions .delete{
+  color:#ff9999;
+  border-color:rgba(255,100,100,.3);
+}
+
+.empty{
+  grid-column:1/-1;
+  padding:50px 20px;
+  text-align:center;
+  color:var(--muted);
+  background:#111;
+  border:1px solid rgba(214,180,94,.2);
+  border-radius:14px;
+  font-size:12px;
+  line-height:1.8;
+}
+
+.empty-icon{
+  display:block;
+  margin-bottom:12px;
+  font-size:34px;
+}
+
+footer{
+  padding:30px 20px;
+  text-align:center;
+  border-top:1px solid rgba(214,180,94,.2);
+  color:#777;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+[hidden]{display:none!important}
+
+@media(max-width:750px){
+  .game-list{grid-template-columns:1fr}
+}
+
+@media(max-width:600px){
+  .container{width:calc(100% - 30px)}
+  .header-inner{min-height:68px}
+  .header-tag{font-size:8px;letter-spacing:1px}
+  .hero{padding:60px 15px}
+  h1{letter-spacing:-2px}
+  main{padding:30px 0 65px}
+  .top{align-items:stretch}
+  .top .btn{width:100%}
+  .panel{padding:19px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .stats{gap:8px}
+  .stat{padding:12px}
+  .stat strong{font-size:22px}
+  .stat span{font-size:8px}
+  .toolbar input,.toolbar select{width:100%}
+  .form-actions .btn{width:100%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important}
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<header>
+  <div class="container header-inner">
+    <a href="/index.html" class="logo">iPugliesi</a>
+    <div class="header-tag">GAME MANAGEMENT</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">iPUGLIESI · CATALOGO GIOCHI</div>
+  <h1>GESTIONE <span class="gold-text">GIOCHI</span></h1>
+  <p>Organizza il catalogo ufficiale dei giochi della community.</p>
+</section>
+
+<main class="container">
+
+  <div class="top">
+    <a href="/staff.html" class="btn secondary">← Pannello Staff</a>
+    <a href="/games.html" class="btn secondary">VISUALIZZA CATALOGO ↗</a>
+  </div>
+
+  <div id="message" role="status"></div>
+
+  <section class="section-title">
+    <span>GESTIONE CATALOGO</span>
+    <h2 id="formTitle">Aggiungi un <span class="gold-text">nuovo gioco.</span></h2>
+  </section>
+
+  <section class="panel">
+    <form id="gameForm">
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="name">Nome del gioco *</label>
+          <input id="name" name="name" maxlength="120" required placeholder="Es. ROB RUN">
+        </div>
+
+        <div class="field">
+          <label for="category">Categoria *</label>
+          <select id="category" name="category" required>
+            <option value="Giochi principali">Giochi principali</option>
+            <option value="Altri giochi">Altri giochi</option>
+            <option value="Nuove uscite">Nuove uscite</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="logo">URL logo del gioco</label>
+          <input id="logo" name="logo" type="url" maxlength="1000" placeholder="https://...">
+          <span class="hint">Inserisci il collegamento diretto all'immagine del logo.</span>
+        </div>
+
+        <div class="field full">
+          <label for="cover">URL copertina del gioco</label>
+          <input id="cover" name="cover" type="url" maxlength="1000" placeholder="https://...">
+          <span class="hint">Immagine panoramica da utilizzare nella scheda del gioco.</span>
+        </div>
+
+        <div class="field full">
+          <label for="description">Descrizione *</label>
+          <textarea id="description" name="description" maxlength="10000" required placeholder="Descrivi il gioco..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="developer">Sviluppatore</label>
+          <input id="developer" name="developer" maxlength="200" placeholder="Es. Kefir">
+        </div>
+
+        <div class="field">
+          <label for="platforms">Piattaforme</label>
+          <input id="platforms" name="platforms" maxlength="500" placeholder="Es. PC, PlayStation, Xbox">
+        </div>
+
+        <div class="field">
+          <label for="genre">Genere</label>
+          <input id="genre" name="genre" maxlength="200" placeholder="Es. Survival, Azione">
+        </div>
+
+        <div class="field">
+          <label for="release_date">Data di uscita</label>
+          <input id="release_date" name="release_date" maxlength="100" placeholder="Es. 2027 oppure Da definire">
+        </div>
+
+        <div class="field">
+          <label for="website_url">Sito ufficiale</label>
+          <input id="website_url" name="website_url" type="url" maxlength="1000" placeholder="https://...">
+        </div>
+
+        <div class="field">
+          <label for="steam_url">Pagina Steam</label>
+          <input id="steam_url" name="steam_url" type="url" maxlength="1000" placeholder="https://store.steampowered.com/...">
+        </div>
+
+        <div class="field">
+          <label for="status">Stato del gioco</label>
+          <input id="status" name="status" maxlength="100" placeholder="Es. Disponibile, Early Access">
+        </div>
+
+        <div class="field full">
+          <label for="extra_info">Curiosità e informazioni aggiuntive</label>
+          <textarea id="extra_info" name="extra_info" maxlength="10000" placeholder="Modalità di gioco, caratteristiche, curiosità, informazioni utili..."></textarea>
+        </div>
+
+        <div class="field full">
+          <div class="checkbox-row">
+            <label>
+              <input type="checkbox" id="is_public" checked>
+              Pubblica il gioco sul sito
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" type="submit" id="saveButton">＋ AGGIUNGI GIOCO</button>
+        <button class="btn secondary" type="button" id="cancelEdit">ANNULLA MODIFICA</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="section-title">
+    <span>ARCHIVIO</span>
+    <h2>I tuoi <span class="gold-text">giochi.</span></h2>
+  </section>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="totalCount">0</strong>
+      <span>TOTALE GIOCHI</span>
+    </div>
+    <div class="stat">
+      <strong id="publishedCount">0</strong>
+      <span>PUBBLICATI</span>
+    </div>
+    <div class="stat">
+      <strong id="hiddenCount">0</strong>
+      <span>NASCOSTI</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input id="searchInput" type="search" placeholder="Cerca un gioco...">
+    <select id="categoryFilter">
+      <option value="">Tutte le categorie</option>
+      <option value="Giochi principali">Giochi principali</option>
+      <option value="Altri giochi">Altri giochi</option>
+      <option value="Nuove uscite">Nuove uscite</option>
+    </select>
+  </div>
+
+  <div id="gameList" class="game-list">
+    <div class="empty">
+      <span class="empty-icon">◷</span>
+      Caricamento catalogo...
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <strong>iPUGLIESI</strong> · OFFICIAL COMMUNITY · © <span id="year"></span>
+</footer>
+
+</div>
+
+<script>
+const API="/api/games";
+
+const form=document.getElementById("gameForm");
+const gameList=document.getElementById("gameList");
+const messageBox=document.getElementById("message");
+const saveButton=document.getElementById("saveButton");
+const cancelEdit=document.getElementById("cancelEdit");
+
+let games=[];
+let editingId=null;
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function showMessage(message,type="success"){
+  messageBox.textContent=message;
+  messageBox.className=type;
+  messageBox.style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function validImageURL(value){
+  if(!value)return "";
+  try{
+    const url=new URL(value);
+    return ["http:","https:"].includes(url.protocol)?url.href:"";
+  }catch{
+    return "";
+  }
+}
+
+async function checkAccess(){
+  try{
+    const response=await fetch("/api/me",{
+      credentials:"same-origin",
+      cache:"no-store"
+    });
+
+    if(!response.ok){
+      window.location.href="/login.html";
+      return false;
+    }
+
+    const data=await response.json();
+    const permissions=data.permissions||[];
+
+    if(!permissions.includes("games.manage")){
+      document.querySelector("main").innerHTML=`
+        <div class="empty">
+          <span class="empty-icon">🔒</span>
+          <strong>Accesso non autorizzato.</strong><br>
+          Il tuo account non dispone del permesso per gestire il catalogo giochi.<br><br>
+          <a href="/dashboard.html" class="btn secondary">TORNA ALLA DASHBOARD</a>
+        </div>`;
+      return false;
+    }
+
+    return true;
+
+  }catch(error){
+    showMessage("Impossibile verificare i permessi dell'account.","error");
+    return false;
+  }
+}
+
+async function loadGames(){
+  gameList.innerHTML=`
+    <div class="empty">
+      <span class="empty-icon">◷</span>
+      Caricamento catalogo...
+    </div>`;
+
+  try{
+    const response=await fetch(API,{
+      credentials:"same-origin",
+      cache:"no-store"
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||"Impossibile caricare i giochi.");
+    }
+
+    games=data.games||[];
+    updateStats();
+    renderGames();
+
+  }catch(error){
+    gameList.innerHTML=`
+      <div class="empty">
+        <span class="empty-icon">!</span>
+        ${escapeHTML(error.message)}
+      </div>`;
+  }
+}
+
+function updateStats(){
+  document.getElementById("totalCount").textContent=games.length;
+  document.getElementById("publishedCount").textContent=
+    games.filter(game=>Number(game.is_public)!==0).length;
+  document.getElementById("hiddenCount").textContent=
+    games.filter(game=>Number(game.is_public)===0).length;
+}
+
+function renderGames(){
+  const search=document.getElementById("searchInput").value.toLowerCase().trim();
+  const category=document.getElementById("categoryFilter").value;
+
+  const filtered=games.filter(game=>{
+    const matchesSearch=
+      String(game.name||"").toLowerCase().includes(search)||
+      String(game.developer||"").toLowerCase().includes(search);
+
+    const matchesCategory=!category||game.category===category;
+
+    return matchesSearch&&matchesCategory;
+  });
+
+  if(!filtered.length){
+    gameList.innerHTML=`
+      <div class="empty">
+        <span class="empty-icon">🎮</span>
+        Nessun gioco trovato.
+      </div>`;
+    return;
+  }
+
+  gameList.innerHTML=filtered.map(game=>{
+    const image=validImageURL(game.cover)||validImageURL(game.logo);
+    const isPublic=Number(game.is_public)!==0;
+
+    return `
+      <article class="game-card">
+        <div class="game-cover">
+          ${image
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(game.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=game-cover-placeholder>🎮</span>'">`
+            : `<span class="game-cover-placeholder">🎮</span>`
+          }
+        </div>
+
+        <div class="game-body">
+          <div class="game-heading">
+            <h3>${escapeHTML(game.name)}</h3>
+            <span class="game-status ${isPublic?"visible":"hidden-status"}">
+              ${isPublic?"PUBBLICATO":"NASCOSTO"}
+            </span>
+          </div>
+
+          <span class="category">${escapeHTML(game.category||"Altri giochi")}</span>
+
+          <p class="game-description">
+            ${escapeHTML(game.description||"Nessuna descrizione.")}
+          </p>
+
+          <div class="game-meta">
+            ${game.developer?"Sviluppatore: "+escapeHTML(game.developer)+"<br>":""}
+            ${game.platforms?"Piattaforme: "+escapeHTML(game.platforms)+"<br>":""}
+            ${game.genre?"Genere: "+escapeHTML(game.genre)+"<br>":""}
+            ${game.status?"Stato: "+escapeHTML(game.status):""}
+          </div>
+
+          <div class="game-actions">
+            <button class="edit" type="button" onclick="editGame(${Number(game.id)})">✎ MODIFICA</button>
+            <button type="button" onclick="toggleVisibility(${Number(game.id)})">
+              ${isPublic?"NASCONDI":"PUBBLICA"}
+            </button>
+            <button class="delete" type="button" onclick="deleteGame(${Number(game.id)})">ELIMINA</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function formValues(){
+  return {
+    name:document.getElementById("name").value.trim(),
+    category:document.getElementById("category").value,
+    logo:document.getElementById("logo").value.trim(),
+    cover:document.getElementById("cover").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    developer:document.getElementById("developer").value.trim(),
+    platforms:document.getElementById("platforms").value.trim(),
+    genre:document.getElementById("genre").value.trim(),
+    release_date:document.getElementById("release_date").value.trim(),
+    website_url:document.getElementById("website_url").value.trim(),
+    steam_url:document.getElementById("steam_url").value.trim(),
+    extra_info:document.getElementById("extra_info").value.trim(),
+    status:document.getElementById("status").value.trim(),
+    is_public:document.getElementById("is_public").checked?1:0
+  };
+}
+
+function fillForm(game){
+  document.getElementById("name").value=game.name||"";
+  document.getElementById("category").value=game.category||"Altri giochi";
+  document.getElementById("logo").value=game.logo||"";
+  document.getElementById("cover").value=game.cover||"";
+  document.getElementById("description").value=game.description||"";
+  document.getElementById("developer").value=game.developer||"";
+  document.getElementById("platforms").value=game.platforms||"";
+  document.getElementById("genre").value=game.genre||"";
+  document.getElementById("release_date").value=game.release_date||"";
+  document.getElementById("website_url").value=game.website_url||"";
+  document.getElementById("steam_url").value=game.steam_url||"";
+  document.getElementById("extra_info").value=game.extra_info||"";
+  document.getElementById("status").value=game.status||"";
+  document.getElementById("is_public").checked=Number(game.is_public)!==0;
+}
+
+function editGame(id){
+  const game=games.find(item=>Number(item.id)===id);
+  if(!game)return;
+
+  editingId=id;
+  fillForm(game);
+
+  document.getElementById("formTitle").innerHTML=
+    'Modifica <span class="gold-text">'+escapeHTML(game.name)+'</span>.';
+
+  saveButton.textContent="SALVA MODIFICHE";
+  cancelEdit.style.display="inline-flex";
+
+  document.getElementById("name").focus();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetForm(){
+  editingId=null;
+  form.reset();
+  document.getElementById("category").value="Giochi principali";
+  document.getElementById("is_public").checked=true;
+
+  document.getElementById("formTitle").innerHTML=
+    'Aggiungi un <span class="gold-text">nuovo gioco.</span>';
+
+  saveButton.textContent="＋ AGGIUNGI GIOCO";
+  cancelEdit.style.display="none";
+}
+
+cancelEdit.addEventListener("click",resetForm);
+
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const payload=formValues();
+
+  if(!payload.name||!payload.description){
+    showMessage("Inserisci almeno il nome e la descrizione del gioco.","error");
+    return;
+  }
+
+  for(const field of ["logo","cover","website_url","steam_url"]){
+    if(payload[field]){
+      try{
+        const url=new URL(payload[field]);
+        if(!["http:","https:"].includes(url.protocol)){
+          throw new Error();
+        }
+      }catch{
+        showMessage("Controlla il collegamento inserito nel campo "+field+".","error");
+        return;
+      }
+    }
+  }
+
+  saveButton.disabled=true;
+  saveButton.textContent="SALVATAGGIO...";
+
+  try{
+    const response=await fetch(editingId?`${API}/${editingId}`:API,{
+      method:editingId?"PATCH":"POST",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||"Impossibile salvare il gioco.");
+    }
+
+    showMessage(data.message||(editingId?"Gioco aggiornato.":"Gioco aggiunto."));
+    resetForm();
+    await loadGames();
+
+  }catch(error){
+    showMessage(error.message,"error");
+  }finally{
+    saveButton.disabled=false;
+    saveButton.textContent=editingId?"SALVA MODIFICHE":"＋ AGGIUNGI GIOCO";
+  }
+});
+
+async function toggleVisibility(id){
+  const game=games.find(item=>Number(item.id)===id);
+  if(!game)return;
+
+  const nextVisibility=Number(game.is_public)===0?1:0;
+
+  const question=nextVisibility
+    ?"Vuoi pubblicare questo gioco sul sito?"
+    :"Vuoi nascondere questo gioco dal sito?";
+
+  if(!confirm(question))return;
+
+  await updateGame(id,{is_public:nextVisibility},
+    nextVisibility?"Gioco pubblicato.":"Gioco nascosto.");
+}
+
+async function updateGame(id,payload,successMessage){
+  try{
+    const response=await fetch(`${API}/${id}`,{
+      method:"PATCH",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||"Impossibile aggiornare il gioco.");
+    }
+
+    showMessage(data.message||successMessage);
+    await loadGames();
+
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+}
+
+async function deleteGame(id){
+  const game=games.find(item=>Number(item.id)===id);
+  if(!game)return;
+
+  if(!confirm(`Vuoi eliminare definitivamente "${game.name}"? Questa operazione non può essere annullata.`))return;
+
+  try{
+    const response=await fetch(`${API}/${id}`,{
+      method:"DELETE",
+      credentials:"same-origin"
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error||"Impossibile eliminare il gioco.");
+    }
+
+    if(editingId===id)resetForm();
+
+    showMessage(data.message||"Gioco eliminato.");
+    await loadGames();
+
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+}
+
+document.getElementById("searchInput").addEventListener("input",renderGames);
+document.getElementById("categoryFilter").addEventListener("change",renderGames);
+document.getElementById("year").textContent=new Date().getFullYear();
+
+(async()=>{
+  const allowed=await checkAccess();
+  if(allowed)await loadGames();
+})();
+</script>
+
+</body>
+</html>
