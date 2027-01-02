@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Scopri tutte le informazioni sui giochi della community iPugliesi.">
+  <title>Gioco | iPugliesi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    :root {
+      --gold: #d7ad55;
+      --gold-light: #f3d58c;
+      --bg: #050505;
+      --panel: #101010;
+      --muted: #a4a4a4;
+      --white: #f5f5f5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Manrope', sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .game-page {
+      min-height: 100vh;
+      padding-bottom: 90px;
+    }
+
+    .game-hero {
+      position: relative;
+      min-height: 490px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 70% 30%, rgba(215,173,85,.16), transparent 55%),
+        linear-gradient(135deg, #171717, #050505 70%);
+    }
+
+    .game-hero-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .43;
+      filter: saturate(.8);
+    }
+
+    .game-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        0deg,
+        #050505 0%,
+        rgba(5,5,5,.88) 22%,
+        rgba(5,5,5,.15) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, 92%);
+      margin: 0 auto;
+      padding: 90px 0 55px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 35px;
+      transition: .2s;
+    }
+
+    .back-link:hover {
+      transform: translateX(-4px);
+    }
+
+    .game-category {
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid rgba(215,173,85,.5);
+      background: rgba(215,173,85,.1);
+      color: var(--gold-light);
+      border-radius: 30px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .game-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(58px, 10vw, 112px);
+      line-height: .9;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -2px;
+      margin: 0;
+      max-width: 900px;
+    }
+
+    .game-subtitle {
+      color: #c2c2c2;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+
+    .game-layout {
+      width: min(1180px, 92%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 45px;
+      padding-top: 55px;
+    }
+
+    .section-label {
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 15px;
+    }
+
+    .game-section {
+      margin-bottom: 45px;
+    }
+
+    .game-section h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 37px;
+      text-transform: uppercase;
+      margin: 0 0 18px;
+    }
+
+    .game-description {
+      color: #c1c1c1;
+      font-size: 15px;
+      line-height: 1.95;
+      white-space: pre-line;
+    }
+
+    .game-extra {
+      color: #c1c1c1;
+      font-size: 14px;
+      line-height: 1.9;
+      white-space: pre-line;
+      padding: 25px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 14px;
+    }
+
+    .game-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .game-card {
+      background: linear-gradient(145deg, #151515, #0b0b0b);
+      border: 1px solid rgba(215,173,85,.2);
+      border-radius: 16px;
+      padding: 25px;
+      height: fit-content;
+    }
+
+    .game-logo {
+      width: 100%;
+      max-height: 150px;
+      object-fit: contain;
+      margin-bottom: 25px;
+    }
+
+    .info-row {
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+
+    .info-row:last-child {
+      border-bottom: 0;
+    }
+
+    .info-label {
+      color: #888;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .info-value {
+      color: #eee;
+      font-size: 13px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .game-links {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .game-button {
+      display: block;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: .2s;
+    }
+
+    .game-button.primary {
+      color: #090909;
+      background: linear-gradient(120deg, var(--gold-light), #b58a37);
+    }
+
+    .game-button.secondary {
+      color: var(--gold-light);
+      border: 1px solid rgba(215,173,85,.45);
+      background: rgba(215,173,85,.06);
+    }
+
+    .game-button:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.12);
+    }
+
+    .loading-state,
+    .error-state {
+      width: min(800px, 92%);
+      margin: 100px auto;
+      text-align: center;
+      padding: 55px 25px;
+      background: var(--panel);
+      border: 1px solid rgba(215,173,85,.2);
+      border-radius: 16px;
+    }
+
+    .loading-state h2,
+    .error-state h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 38px;
+      text-transform: uppercase;
+    }
+
+    .loading-state p,
+    .error-state p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media(max-width: 800px) {
+      .game-hero {
+        min-height: 410px;
+      }
+
+      .game-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .game-sidebar {
+        order: -1;
+      }
+
+      .game-logo {
+        max-height: 110px;
+      }
+
+      .game-title {
+        letter-spacing: -1px;
+      }
+    }
+
+    @media(max-width: 480px) {
+      .game-hero {
+        min-height: 350px;
+      }
+
+      .hero-content {
+        padding-bottom: 40px;
+      }
+
+      .game-layout {
+        padding-top: 35px;
+      }
+
+      .game-section h2 {
+        font-size: 31px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="siteHeader"></div>
+
+  <main class="game-page">
+
+    <section id="loadingState" class="loading-state">
+      <h2>Caricamento gioco</h2>
+      <p>Stiamo recuperando le informazioni dal catalogo iPugliesi...</p>
+    </section>
+
+    <section id="errorState" class="error-state hidden">
+      <h2 id="errorTitle">Gioco non disponibile</h2>
+      <p id="errorMessage">Non è stato possibile trovare questo gioco.</p>
+      <a href="games.html" class="game-button secondary">Torna ai giochi</a>
+    </section>
+
+    <div id="gameContent" class="hidden">
+
+      <section class="game-hero">
+        <img id="heroImage" class="game-hero-image hidden" alt="">
+        <div class="hero-content">
+          <a href="games.html" class="back-link">← TORNA AI GIOCHI</a>
+          <div id="gameCategory" class="game-category"></div>
+          <h1 id="gameName" class="game-title"></h1>
+          <p id="gameSubtitle" class="game-subtitle"></p>
+        </div>
+      </section>
+
+      <div class="game-layout">
+
+        <div class="game-main">
+
+          <section class="game-section">
+            <div class="section-label">PANORAMICA</div>
+            <h2>Informazioni sul gioco</h2>
+            <div id="gameDescription" class="game-description"></div>
+          </section>
+
+          <section id="extraSection" class="game-section hidden">
+            <div class="section-label">APPROFONDIMENTO</div>
+            <h2>Scopri di più</h2>
+            <div id="gameExtra" class="game-extra"></div>
+          </section>
+
+        </div>
+
+        <aside class="game-sidebar">
+
+          <div class="game-card">
+            <img id="gameLogo" class="game-logo hidden" alt="Logo gioco">
+
+            <div class="section-label">SCHEDA TECNICA</div>
+
+            <div id="developerRow" class="info-row hidden">
+              <div class="info-label">Sviluppatore</div>
+              <div id="gameDeveloper" class="info-value"></div>
+            </div>
+
+            <div id="genreRow" class="info-row hidden">
+              <div class="info-label">Genere</div>
+              <div id="gameGenre" class="info-value"></div>
+            </div>
+
+            <div id="platformsRow" class="info-row hidden">
+              <div class="info-label">Piattaforme</div>
+              <div id="gamePlatforms" class="info-value"></div>
+            </div>
+
+            <div id="releaseRow" class="info-row hidden">
+              <div class="info-label">Data di uscita</div>
+              <div id="gameRelease" class="info-value"></div>
+            </div>
+
+          </div>
+
+          <div id="linksCard" class="game-card hidden">
+            <div class="section-label">LINK UFFICIALI</div>
+            <div class="game-links">
+              <a id="websiteLink" class="game-button secondary hidden" target="_blank" rel="noopener noreferrer">Sito ufficiale</a>
+              <a id="steamLink" class="game-button primary hidden" target="_blank" rel="noopener noreferrer">Pagina Steam</a>
+            </div>
+          </div>
+
+        </aside>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <div id="siteFooter"></div>
+
+  <script src="site.js"></script>
+
+  <script>
+    const API_BASE = "/api";
+
+    const $ = id => document.getElementById(id);
+
+    function safeImageURL(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value, window.location.origin);
+        if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+        return url.href;
+      } catch {
+        return "";
+      }
+    }
+
+    function setText(id, value) {
+      $(id).textContent = value || "";
+    }
+
+    function showField(rowId, valueId, value) {
+      if (!value || !String(value).trim()) return;
+      setText(valueId, value);
+      $(rowId).classList.remove("hidden");
+    }
+
+    function setSafeLink(id, value) {
+      const url = safeImageURL(value);
+      if (!url) return false;
+
+      $(id).href = url;
+      $(id).classList.remove("hidden");
+      return true;
+    }
+
+    function showError(title, message) {
+      $("loadingState").classList.add("hidden");
+      $("gameContent").classList.add("hidden");
+      $("errorState").classList.remove("hidden");
+      setText("errorTitle", title);
+      setText("errorMessage", message);
+    }
+
+    function renderGame(game) {
+      if (!game || !game.id) {
+        showError("Gioco non disponibile", "I dati ricevuti non sono validi.");
+        return;
+      }
+
+      document.title = game.name + " | iPugliesi";
+
+      setText("gameName", game.name);
+      setText("gameCategory", game.category || "Giochi iPugliesi");
+      setText("gameSubtitle", game.developer ? "Sviluppato da " + game.developer : "Scopri questo titolo nella community iPugliesi.");
+      setText("gameDescription", game.description || "Le informazioni su questo gioco saranno disponibili prossimamente.");
+
+      const cover = safeImageURL(game.cover || game.logo);
+      if (cover) {
+        $("heroImage").src = cover;
+        $("heroImage").alt = game.name;
+        $("heroImage").classList.remove("hidden");
+      }
+
+      const logo = safeImageURL(game.logo);
+      if (logo) {
+        $("gameLogo").src = logo;
+        $("gameLogo").alt = "Logo " + game.name;
+        $("gameLogo").classList.remove("hidden");
+      }
+
+      showField("developerRow", "gameDeveloper", game.developer);
+      showField("genreRow", "gameGenre", game.genre);
+      showField("platformsRow", "gamePlatforms", game.platforms);
+      showField("releaseRow", "gameRelease", game.release_date);
+
+      if (game.extra_info && String(game.extra_info).trim()) {
+        setText("gameExtra", game.extra_info);
+        $("extraSection").classList.remove("hidden");
+      }
+
+      const hasWebsite = setSafeLink("websiteLink", game.website_url);
+      const hasSteam = setSafeLink("steamLink", game.steam_url);
+
+      if (hasWebsite || hasSteam) {
+        $("linksCard").classList.remove("hidden");
+      }
+
+      $("loadingState").classList.add("hidden");
+      $("gameContent").classList.remove("hidden");
+    }
+
+    async function loadGame() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+
+      if (!id || !/^\d+$/.test(id)) {
+        showError("Gioco non trovato", "Non è stato specificato un identificativo valido.");
+        return;
+      }
+
+      try {
+        const response = await fetch(API_BASE + "/games/" + encodeURIComponent(id), {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.ok) {
+          showError(
+            "Gioco non disponibile",
+            data.error || "Questo gioco potrebbe non essere più disponibile nel catalogo."
+          );
+          return;
+        }
+
+        renderGame(data.game || data);
+
+      } catch (error) {
+        console.error("Errore caricamento gioco:", error);
+        showError("Errore di connessione", "Non è stato possibile contattare il server. Riprova tra qualche momento.");
+      }
+    }
+
+    loadGame();
+  </script>
+
+</body>
+</html>
