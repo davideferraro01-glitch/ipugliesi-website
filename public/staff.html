@@ -177,6 +177,69 @@ main{
   transform:none;
 }
 
+.management{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:45px;
+}
+
+.management-card{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  min-width:0;
+  padding:23px;
+  border:1px solid rgba(214,180,94,.24);
+  border-radius:15px;
+  background:linear-gradient(145deg,#191817,#0e0e0f);
+  text-decoration:none;
+  transition:.25s;
+}
+
+.management-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--gold);
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+
+.management-icon{
+  width:55px;
+  height:55px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:rgba(214,180,94,.1);
+  border:1px solid rgba(214,180,94,.25);
+  color:var(--gold-light);
+  font-size:25px;
+}
+
+.management-info{
+  min-width:0;
+}
+
+.management-info strong{
+  display:block;
+  color:var(--white);
+  font-size:15px;
+  margin-bottom:5px;
+}
+
+.management-info span{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.management-arrow{
+  margin-left:auto;
+  color:var(--gold);
+  font-size:20px;
+}
+
 #message{
   display:none;
   padding:16px 19px;
@@ -409,6 +472,10 @@ footer{
   letter-spacing:1px;
 }
 
+@media(max-width:700px){
+  .management{grid-template-columns:1fr}
+}
+
 @media(max-width:600px){
   .container{width:calc(100% - 30px)}
   .header-inner{min-height:68px}
@@ -447,7 +514,7 @@ footer{
   <div class="hero-content">
     <div class="eyebrow">iPUGLIESI · STAFF MANAGEMENT</div>
     <h1>PANNELLO <span class="gold-text">STAFF</span></h1>
-    <p>Gestione candidature e selezione dei nuovi membri del clan.</p>
+    <p>Gestione delle attività e degli strumenti operativi del clan.</p>
   </div>
 </section>
 
@@ -462,17 +529,41 @@ footer{
 
   <div id="message" role="status"></div>
 
-  <div class="section-title">
-    <span>RECLUTAMENTO</span>
-    <h2>Gestione <span class="gold-text">candidature.</span></h2>
-  </div>
+  <section class="management" id="managementLinks" hidden>
 
-  <div id="applications">
-    <div class="empty">
-      <span class="empty-icon">◷</span>
-      Caricamento candidature...
+    <a href="/games-admin.html" class="management-card" id="gamesLink" hidden>
+      <div class="management-icon">🎮</div>
+      <div class="management-info">
+        <strong>Gestione Giochi</strong>
+        <span>Aggiungi, modifica e organizza il catalogo dei giochi.</span>
+      </div>
+      <span class="management-arrow">›</span>
+    </a>
+
+    <a href="/members-admin.html" class="management-card" id="membersLink" hidden>
+      <div class="management-icon">♟</div>
+      <div class="management-info">
+        <strong>Gestione Membri</strong>
+        <span>Gestisci le schede e la visibilità dei membri.</span>
+      </div>
+      <span class="management-arrow">›</span>
+    </a>
+
+  </section>
+
+  <section id="recruitmentSection">
+    <div class="section-title">
+      <span>RECLUTAMENTO</span>
+      <h2>Gestione <span class="gold-text">candidature.</span></h2>
     </div>
-  </div>
+
+    <div id="applications">
+      <div class="empty">
+        <span class="empty-icon">◷</span>
+        Caricamento candidature...
+      </div>
+    </div>
+  </section>
 
 </main>
 
@@ -486,6 +577,7 @@ footer{
 const container = document.getElementById("applications");
 const messageBox = document.getElementById("message");
 const refreshButton = document.getElementById("refreshButton");
+const recruitmentSection = document.getElementById("recruitmentSection");
 
 function showMessage(text,type="success"){
   messageBox.textContent=text;
@@ -508,6 +600,52 @@ function statusClass(status){
   if(status==="Approvata")return "approved";
   if(status==="Rifiutata")return "rejected";
   return "pending";
+}
+
+async function loadStaffAccess(){
+  try{
+    const response=await fetch("/api/me",{
+      credentials:"same-origin",
+      cache:"no-store"
+    });
+
+    if(!response.ok){
+      window.location.href="/login.html";
+      return;
+    }
+
+    const data=await response.json();
+    const permissions=data.permissions||[];
+
+    const canManageGames=permissions.includes("games.manage");
+    const canManageMembers=permissions.includes("members.manage");
+    const canManageApplications=permissions.includes("applications.manage");
+
+    const gamesLink=document.getElementById("gamesLink");
+    const membersLink=document.getElementById("membersLink");
+    const managementLinks=document.getElementById("managementLinks");
+
+    gamesLink.hidden=!canManageGames;
+    membersLink.hidden=!canManageMembers;
+
+    managementLinks.hidden=!(canManageGames||canManageMembers);
+
+    recruitmentSection.hidden=!canManageApplications;
+    refreshButton.hidden=!canManageApplications;
+
+    if(canManageApplications){
+      await loadApplications();
+    }else{
+      container.innerHTML="";
+    }
+
+    if(!canManageGames&&!canManageMembers&&!canManageApplications){
+      showMessage("Non hai permessi per utilizzare il pannello staff.","error");
+    }
+
+  }catch(error){
+    showMessage("Impossibile verificare i tuoi permessi. Riprova.","error");
+  }
 }
 
 async function loadApplications(){
@@ -663,7 +801,7 @@ async function sendUpdate(id,status,rejectionReason,button){
 
 document.getElementById("year").textContent=new Date().getFullYear();
 
-loadApplications();
+loadStaffAccess();
 </script>
 
 </body>
