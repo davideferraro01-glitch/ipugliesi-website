@@ -24,6 +24,12 @@ const MEMBER_ROLES = [
   "Elite", "Membro", "Recluta"
 ];
 
+const GAME_CATEGORIES = [
+  "Giochi principali",
+  "Altri giochi",
+  "Nuove uscite"
+];
+
 function json(data, status = 200, headers = {}) {
   return Response.json(data, {
     status,
@@ -208,6 +214,13 @@ function cleanText(value, maxLength, required = false) {
   return result;
 }
 
+function cleanFlag(value, defaultValue = 1) {
+  if (value === undefined) return defaultValue;
+  if ([1, true].includes(value)) return 1;
+  if ([0, false].includes(value)) return 0;
+  return null;
+}
+
 async function rateLimit(request, env, action, maxAttempts) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const key = await sha256(`${action}:${ip}`);
@@ -351,13 +364,43 @@ const collections = {
     required: ["nickname"],
     max: { nickname: 40, role: 40, photo: 1000, games: 500, join_date: 40 }
   },
+
   games: {
     table: "games",
     permission: "games.manage",
-    fields: ["name", "logo", "description", "status"],
+    fields: [
+      "name",
+      "category",
+      "logo",
+      "cover",
+      "description",
+      "developer",
+      "platforms",
+      "genre",
+      "release_date",
+      "website_url",
+      "steam_url",
+      "extra_info",
+      "status"
+    ],
     required: ["name"],
-    max: { name: 80, logo: 1000, description: 2000, status: 30 }
+    max: {
+      name: 80,
+      category: 40,
+      logo: 1000,
+      cover: 1000,
+      description: 5000,
+      developer: 120,
+      platforms: 300,
+      genre: 120,
+      release_date: 40,
+      website_url: 1000,
+      steam_url: 1000,
+      extra_info: 5000,
+      status: 30
+    }
   },
+
   news: {
     table: "news",
     permission: "news.manage",
@@ -365,6 +408,7 @@ const collections = {
     required: ["title", "content"],
     max: { title: 160, content: 10000, image: 1000 }
   },
+
   events: {
     table: "events",
     permission: "events.manage",
@@ -400,19 +444,47 @@ async function collectionRequest(request, env, account, name, id) {
   const method = request.method;
 
   if (method === "GET") {
+    const canManage = Boolean(
+      account &&
+      account.status === "active" &&
+      await hasPermission(account, config.permission, env)
+    );
+
     if (id) {
-      const row = await env.DB.prepare(
-        `SELECT * FROM ${config.table} WHERE id = ?`
-      ).bind(id).first();
+      let row;
+
+      if (name === "games" && !canManage) {
+        row = await env.DB.prepare(
+          "SELECT * FROM games WHERE id = ? AND is_public = 1"
+        ).bind(id).first();
+      } else if (name === "games" && canManage) {
+        row = await env.DB.prepare(
+          "SELECT * FROM games WHERE id = ?"
+        ).bind(id).first();
+      } else {
+        row = await env.DB.prepare(
+          `SELECT * FROM ${config.table} WHERE id = ?`
+        ).bind(id).first();
+      }
 
       return row
         ? json({ ok: true, item: row })
         : json({ ok: false, error: "Elemento non trovato." }, 404);
     }
 
-    const result = await env.DB.prepare(
-      `SELECT * FROM ${config.table} ORDER BY id DESC`
-    ).all();
+    let result;
+
+    if (name === "games" && !canManage) {
+      result = await env.DB.prepare(`
+        SELECT * FROM games
+        WHERE is_public = 1
+        ORDER BY id DESC
+      `).all();
+    } else {
+      result = await env.DB.prepare(
+        `SELECT * FROM ${config.table} ORDER BY id DESC`
+      ).all();
+    }
 
     return json({ ok: true, items: result.results || [] });
   }
@@ -431,18 +503,35 @@ async function collectionRequest(request, env, account, name, id) {
     if (!body) return json({ ok: false, error: "Dati non validi." }, 400);
 
     const values = validateCollectionBody(config, body);
+
     if (!values) {
       return json({ ok: false, error: "Controlla i campi obbligatori." }, 400);
     }
 
     if (name === "members") {
-      const flag = body.is_public === undefined ? 0 : body.is_public;
+      const flag = cleanFlag(body.is_public, 0);
 
-      if (![0, 1, true, false].includes(flag)) {
+      if (flag === null) {
         return json({ ok: false, error: "Visibilità non valida." }, 400);
       }
 
-      values.is_public = flag === 1 || flag === true ? 1 : 0;
+      values.is_public = flag;
+    }
+
+    if (name === "games") {
+      if (!values.category) values.category = "Altri giochi";
+
+      if (!GAME_CATEGORIES.includes(values.category)) {
+        return json({ ok: false, error: "Categoria gioco non valida." }, 400);
+      }
+
+      const flag = cleanFlag(body.is_public, 1);
+
+      if (flag === null) {
+        return json({ ok: false, error: "Visibilità non valida." }, 400);
+      }
+
+      values.is_public = flag;
     }
 
     const fields = Object.keys(values);
@@ -464,14 +553,33 @@ async function collectionRequest(request, env, account, name, id) {
 
     if (name === "members" &&
         Object.prototype.hasOwnProperty.call(body, "is_public")) {
-      const flag = body.is_public;
+      const flag = cleanFlag(body.is_public);
 
-      if (![0, 1, true, false].includes(flag)) {
+      if (flag === null) {
         return json({ ok: false, error: "Visibilità non valida." }, 400);
       }
 
       if (!values) values = {};
-      values.is_public = flag === 1 || flag === true ? 1 : 0;
+      values.is_public = flag;
+    }
+
+    if (name === "games") {
+      if (Object.prototype.hasOwnProperty.call(body, "category")) {
+        if (!GAME_CATEGORIES.includes(values?.category)) {
+          return json({ ok: false, error: "Categoria gioco non valida." }, 400);
+        }
+      }
+
+      if (Object.prototype.hasOwnProperty.call(body, "is_public")) {
+        const flag = cleanFlag(body.is_public);
+
+        if (flag === null) {
+          return json({ ok: false, error: "Visibilità non valida." }, 400);
+        }
+
+        if (!values) values = {};
+        values.is_public = flag;
+      }
     }
 
     if (!values || Object.keys(values).length === 0) {
